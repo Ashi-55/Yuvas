@@ -2,10 +2,17 @@
 
 A single-file, mobile-first customer app for YUVAS Pest Control Services, Coimbatore, in Urban Company style.
 
-- `app.html` is the source (page body only). `index.html` is the standalone build: run `./build.sh` after editing `app.html`.
-- Open `index.html` in any browser. On a wide screen it shows inside a phone frame; on a phone it fills the screen.
-- No build tools or dependencies. Fonts load from Google Fonts.
+## Deploy
+`index.html` is the whole app. Upload it to any static host:
+- Netlify: drag the folder holding `index.html` onto https://app.netlify.com/drop
+- Or GitHub Pages, Vercel, cPanel `public_html`, etc.
 
-Flow: Home → service page (sections, packages, Add / stepper) → cart (add-ons, coupon, address, slot, payment) → booking confirmed (OTP) → live status → rating and "Book again".
+It fills the screen on phones and switches to a wide website layout on tablets and desktops (at 720px and wider).
 
-**Everything marked Sample or Example is a placeholder**: prices, coupons (YUVAS15, MONSOON10), ratings, review counts, the technician, the profile and the past booking. Payment, location, calls and tracking are simulated.
+## Edit
+- `app.html` is the source (page body only). After editing it, run `./build.sh` to regenerate `index.html`.
+- Colour themes are set in the CSS block starting `/* Colour themes */` and the `SKINS` list in the script. The picker is the palette button on Home and the "App colours" row in Account. The chosen theme is remembered in the browser.
+- Services, packages and prices are in the `SV` list in the script.
+
+## Placeholders
+Everything marked Sample or Example is a placeholder: prices, coupons (YUVAS15, MONSOON10), ratings, review counts, the technician, the profile and the past booking. Payment, location, calls and tracking are simulated.

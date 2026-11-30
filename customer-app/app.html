@@ -7,7 +7,7 @@
 /* Layout: one phone-sized app. Full screen on a phone; on a wide screen it sits in a device frame beside a short brief. */
 :root{
   --bg:#F3F5F1; --surface:#FFFFFF; --surface-2:#F5F7F3; --ink:#142019; --mut:#5E6B61; --line:#E1E7DE;
-  --brand:#14543A; --brand-ink:#FFFFFF; --brand-soft:#E5F1E9; --brand-text:#14543A;
+  --brand:#14543A; --brand-ink:#FFFFFF; --brand-soft:color-mix(in srgb, var(--brand) 11%, var(--surface)); --brand-text:var(--brand);
   --sun:#F7B316; --sun-ink:#2A1E02; --sun-soft:#FFF3D3; --danger:#B9442A; --good:#1F8A55;
   --hero-a:#14543A; --hero-b:#0A2A1D; --hero-ink:#FFFFFF; --hero-mut:#BFDCCB;
   --desk:#DCE5DC; --frame:#111813; --scrim:rgb(8 16 11 / .48);
@@ -18,24 +18,30 @@
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0C120E; --surface:#141C17; --surface-2:#19231D; --ink:#E8EEE9; --mut:#99A69C; --line:#25312A;
-  --brand:#2A8355; --brand-ink:#FFFFFF; --brand-soft:#16301F; --brand-text:#86D3A8;
+  --brand-soft:color-mix(in srgb, var(--brand) 28%, var(--surface)); --brand-text:color-mix(in srgb, var(--brand) 40%, #fff);
   --sun-soft:#382B0C; --sun-ink:#2A1E02; --danger:#E0775D; --good:#5CC48D;
-  --hero-a:#145236; --hero-b:#07170F; --hero-mut:#A6CBB6;
-  --desk:#070A08; --frame:#000; --scrim:rgb(0 0 0 / .6);
+    --desk:#070A08; --frame:#000; --scrim:rgb(0 0 0 / .6);
   --shadow:0 1px 2px rgb(0 0 0 / .3), 0 6px 22px rgb(0 0 0 / .35); --shadow-pop:0 18px 50px rgb(0 0 0 / .5);
   color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0C120E; --surface:#141C17; --surface-2:#19231D; --ink:#E8EEE9; --mut:#99A69C; --line:#25312A;
-  --brand:#2A8355; --brand-ink:#FFFFFF; --brand-soft:#16301F; --brand-text:#86D3A8;
+  --brand-soft:color-mix(in srgb, var(--brand) 28%, var(--surface)); --brand-text:color-mix(in srgb, var(--brand) 40%, #fff);
   --sun-soft:#382B0C; --sun-ink:#2A1E02; --danger:#E0775D; --good:#5CC48D;
-  --hero-a:#145236; --hero-b:#07170F; --hero-mut:#A6CBB6;
-  --desk:#070A08; --frame:#000; --scrim:rgb(0 0 0 / .6);
+    --desk:#070A08; --frame:#000; --scrim:rgb(0 0 0 / .6);
   --shadow:0 1px 2px rgb(0 0 0 / .3), 0 6px 22px rgb(0 0 0 / .35); --shadow-pop:0 18px 50px rgb(0 0 0 / .5);
   color-scheme:dark}
 
+/* Colour themes: green is the default; the other four are picked in the theme sheet */
+:root[data-skin="blue"]{--brand:#1E4FA3;--hero-a:#1E4FA3;--hero-b:#0B1F45;--sun:#FFC23C;--hero-mut:#C3D4F2}
+:root[data-skin="purple"]{--brand:#5A2D8C;--hero-a:#5A2D8C;--hero-b:#22103A;--sun:#F2B33D;--hero-mut:#D9C8EE}
+:root[data-skin="red"]{--brand:#B3261E;--hero-a:#B3261E;--hero-b:#4A0C08;--sun:#FFD166;--hero-mut:#F3C9C4}
+:root[data-skin="black"]{--brand:#1F2328;--hero-a:#2B3036;--hero-b:#0B0D10;--sun:#E3A81B;--hero-mut:#C9CDD2}
+@media (prefers-color-scheme: dark){:root[data-skin="black"]:not([data-theme="light"]){--brand:#4A515B}}
+:root[data-theme="dark"][data-skin="black"]{--brand:#4A515B}
+
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{background:var(--desk);color:var(--ink);font-family:var(--font-b);font-size:14px;overflow:hidden}
+body{margin:0;background:var(--desk);color:var(--ink);font-family:var(--font-b);font-size:14px;overflow:hidden}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
 input,select{font:inherit;color:var(--ink)}
 :focus-visible{outline:2.5px solid var(--sun);outline-offset:2px;border-radius:10px}
@@ -43,18 +49,8 @@ h1,h2,h3{font-family:var(--font-d);text-wrap:balance;margin:0;letter-spacing:-.0
 .num{font-variant-numeric:tabular-nums}
 
 /* ---------- desk + frame ---------- */
-.desk{height:100%;display:flex;align-items:center;justify-content:center;gap:56px}
-.brief{display:none;max-width:330px}
-.brief h1{font-size:34px;line-height:1.05;margin-bottom:12px}
-.brief p{color:var(--mut);line-height:1.6;margin:0 0 12px}
-.brief .eyebrow{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--brand-text);margin-bottom:10px}
-.brief ul{padding-left:18px;color:var(--mut);line-height:1.7;margin:0 0 18px}
-.brief .ghost{border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 16px;font-weight:700}
-.phone{position:relative;width:100%;height:100%;background:var(--bg);overflow:hidden;isolation:isolate}
-@media (min-width:640px){
-  .phone{width:392px;height:min(844px, calc(100% - 40px));border-radius:46px;border:11px solid var(--frame);box-shadow:var(--shadow-pop)}
-}
-@media (min-width:1000px){.brief{display:block}}
+.desk{height:100%}
+.phone{position:relative;width:100%;height:100%;background:var(--bg);overflow:hidden;isolation:isolate;container-type:inline-size}
 
 /* ---------- screens ---------- */
 .stage{position:absolute;inset:0}
@@ -372,6 +368,50 @@ h1,h2,h3{font-family:var(--font-d);text-wrap:balance;margin:0;letter-spacing:-.0
 .acc b{display:block;font-size:14px}
 .acc span{font-size:12px;color:var(--mut)}
 
+/* ---------- wide screens (tablet / desktop website) ---------- */
+@container (min-width: 720px){
+  .pad,.group,.topbar,.pills,.sinfo,.hero,.dock{padding-left:max(24px, calc((100% - 1080px) / 2));padding-right:max(24px, calc((100% - 1080px) / 2))}
+  .banners,.hscroll{padding-left:max(24px, calc((100% - 1080px) / 2));padding-right:max(24px, calc((100% - 1080px) / 2));scroll-padding:0 max(24px, calc((100% - 1080px) / 2))}
+  .promise{margin-left:max(24px, calc((100% - 1080px) / 2));margin-right:max(24px, calc((100% - 1080px) / 2))}
+  .hero{padding-top:24px;padding-bottom:44px;border-radius:0 0 36px 36px}
+  .hero h1{font-size:44px;max-width:620px}
+  .hero .bugs{width:200px;right:8%;top:40px}
+  .search{max-width:580px}
+  .cats{grid-template-columns:repeat(8,1fr);gap:18px 14px}
+  .cat{font-size:13px}
+  .cat .tile{max-width:104px;border-radius:26px}
+  .banner{flex-basis:calc((100% - 24px) / 3);min-height:170px}
+  .mini{flex-basis:210px}
+  .trust{grid-template-columns:repeat(4,1fr)}
+  .group .stagger{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .group .stagger .pkg{margin:0}
+  .svlist{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .svlist .rowcard{margin:0}
+  .shero{height:300px}
+  .sinfo h1{font-size:34px}
+  .sinfo p{max-width:680px}
+  .vgrid{max-width:760px;margin-inline:auto;box-sizing:content-box}
+  #bkbody .vgrid{max-width:640px}
+  .success{max-width:560px;margin:0 auto}
+  .nav{padding-left:max(6px, calc((100% - 560px) / 2));padding-right:max(6px, calc((100% - 560px) / 2))}
+  .cartbar{left:auto;right:28px;width:420px}
+  .sheet{left:calc(50% - 280px);right:auto;width:560px}
+  .toast{left:auto;right:24px;width:380px}
+  .note{max-width:600px;margin-left:auto;margin-right:auto}
+}
+.skins{display:grid;gap:10px}
+.skin{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:16px;border:1.5px solid var(--line);text-align:left;width:100%;transition:border-color .2s,transform .15s}
+.skin:active{transform:scale(.98)}
+.skin.on{border-color:var(--brand);background:var(--brand-soft)}
+.skin .sw{display:flex;flex:none}
+.skin .sw i{width:30px;height:30px;border-radius:50%;border:3px solid var(--surface);box-shadow:0 1px 4px rgb(0 0 0 / .2)}
+.skin .sw i+i{margin-left:-10px}
+.skin b{display:block;font-size:14px}
+.skin span.d{font-size:12px;color:var(--mut)}
+.skin .ok{margin-left:auto;width:22px;height:22px;color:var(--brand-text);opacity:0;transform:scale(.5);transition:.25s cubic-bezier(.3,1.6,.5,1)}
+.skin.on .ok{opacity:1;transform:none}
+.phone,.hero,.cta,.nav,.cartbar{transition:background-color .35s}
+
 /* ---------- motion ---------- */
 .stagger>*{animation:fadeUp .5s cubic-bezier(.2,.8,.2,1) both}
 .stagger>*:nth-child(1){animation-delay:.03s}.stagger>*:nth-child(2){animation-delay:.07s}.stagger>*:nth-child(3){animation-delay:.11s}.stagger>*:nth-child(4){animation-delay:.15s}.stagger>*:nth-child(5){animation-delay:.19s}.stagger>*:nth-child(6){animation-delay:.23s}.stagger>*:nth-child(7){animation-delay:.27s}.stagger>*:nth-child(8){animation-delay:.31s}.stagger>*:nth-child(n+9){animation-delay:.35s}
@@ -397,17 +437,6 @@ h1,h2,h3{font-family:var(--font-d);text-wrap:balance;margin:0;letter-spacing:-.0
 </style>
 
 <div class="desk">
-  <aside class="brief">
-    <div class="eyebrow">Clickable prototype</div>
-    <h1>YUVAS Pest Control, in your pocket</h1>
-    <p>A customer app for Coimbatore homes and shops. Pick a pest, add a package, choose a slot and book. Try it in the phone.</p>
-    <ul>
-      <li>Prices marked <span class="sample">Sample</span> are placeholders, not YUVAS rates.</li>
-      <li>Payment, technician tracking and calls are simulated.</li>
-      <li>No booking is sent anywhere.</li>
-    </ul>
-    <button class="ghost" data-act="reset">Restart demo</button>
-  </aside>
   <div class="phone" id="phone">
     <div class="stage" id="stage"></div>
     <div class="cartbar" id="cartbar" role="region" aria-label="Cart summary">
@@ -456,6 +485,7 @@ const svgI = {
   phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
   info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>',
   spark:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z"/></svg>',
+  palette:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-1.4-1-1.6-1-3 0-1 .8-2 2-2h2.5A3.5 3.5 0 0 0 21 10.5C21 6.4 17 3 12 3Z"/><circle cx="7.5" cy="11" r="1.3" fill="currentColor"/><circle cx="10" cy="7" r="1.3" fill="currentColor"/><circle cx="15" cy="7" r="1.3" fill="currentColor"/></svg>',
   refresh:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>'
 };
 
@@ -536,6 +566,21 @@ const TIMES=['08:00 – 10:00','10:00 – 12:00','12:00 – 14:00','14:00 – 16
 const STEPS=[['Booking confirmed','We have your request'],['Technician assigned','Murugan S. will do your service'],['On the way','Arriving within your slot'],['Service in progress','Treatment has started'],['Completed','Warranty card sent to you']];
 const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+
+/* ================= colour themes ================= */
+const SKINS=[
+  {id:'green',name:'Leaf green & sunshine',d:'Current YUVAS look',c:['#14543A','#F7B316']},
+  {id:'blue',name:'Ocean blue & yellow',d:'Clean and trustworthy',c:['#1E4FA3','#FFC23C']},
+  {id:'purple',name:'Royal purple & gold',d:'Premium feel',c:['#5A2D8C','#F2B33D']},
+  {id:'red',name:'Crimson red & cream',d:'Bold and urgent',c:['#B3261E','#FFD166']},
+  {id:'black',name:'Charcoal & gold',d:'Minimal, like Urban Company',c:['#1F2328','#E3A81B']}];
+let skin='green'; try{skin=localStorage.getItem('yuvas.skin')||'green'}catch(e){}
+function applySkin(id){skin=id;const r=document.documentElement;if(id==='green')r.removeAttribute('data-skin');else r.setAttribute('data-skin',id);
+  try{localStorage.setItem('yuvas.skin',id)}catch(e){}
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',SKINS.find(k=>k.id===id).c[0])}
+applySkin(SKINS.some(k=>k.id===skin)?skin:'green');
+function skinSheet(){openSheet(`<h3>App colours</h3><p class="lead">Try each combination. The whole app changes instantly.</p><div class="skins">${SKINS.map(k=>`<button class="skin ${skin===k.id?'on':''}" data-act="skin" data-k="${k.id}"><span class="sw">${k.c.map(c=>`<i style="background:${c}"></i>`).join('')}</span><span><b>${k.name}</b><span class="d">${k.d}</span></span><span class="ok">${svgI.check}</span></button>`).join('')}</div>`)}
 
 /* ================= state ================= */
 function freshState(){
@@ -667,6 +712,7 @@ VIEWS.home=()=>{
   <div class="hero">
     <div class="rowtop">
       <button class="locbtn" data-act="loc">${svgI.pin}<span style="min-width:0"><b>${esc(S.addr.label)} · ${esc(S.addr.area)} ▾</b><span>${esc(S.addr.line)}, Coimbatore ${esc(S.addr.pin)}</span></span></button>
+      <button class="iconbtn cartic" data-act="skins" aria-label="Change colour theme">${svgI.palette}</button>
       <button class="iconbtn cartic" data-act="go" data-v="cart" aria-label="Cart">${svgI.bag}<span class="badge" hidden>0</span></button>
     </div>
     <div class="bugs">${IC.roach('currentColor')}</div>
@@ -710,7 +756,7 @@ AFTER.home=(el)=>{
 
 VIEWS.services=()=>`
   <div class="topbar"><h2 style="font-size:22px">All services</h2><button class="iconbtn" data-act="go" data-v="search" aria-label="Search">${svgI.search}</button></div>
-  <div class="pad stagger" style="padding-top:6px">${SV.map(s=>`<button class="rowcard" data-act="go" data-v="service" data-id="${s.id}">${tile(s,'thumb')}<span class="tx"><b>${s.name}</b><span class="sub">${stars(s.rating)}</span><span class="sub">From <b style="display:inline;font-size:12.5px">${inr(minPrice(s))}</b> <span class="sample">Sample</span> · ${s.warranty}</span></span>${svgI.chev}</button>`).join('')}</div>
+  <div class="pad stagger svlist" style="padding-top:6px">${SV.map(s=>`<button class="rowcard" data-act="go" data-v="service" data-id="${s.id}">${tile(s,'thumb')}<span class="tx"><b>${s.name}</b><span class="sub">${stars(s.rating)}</span><span class="sub">From <b style="display:inline;font-size:12.5px">${inr(minPrice(s))}</b> <span class="sample">Sample</span> · ${s.warranty}</span></span>${svgI.chev}</button>`).join('')}</div>
   <p class="note">Need something not listed, like a warehouse or hotel? Use the free inspection and we will quote.</p>`;
 
 VIEWS.service=(v)=>{
@@ -844,6 +890,7 @@ VIEWS.account=()=>`<div class="topbar"><h2 style="font-size:22px">Account</h2></
     <button class="acc" data-act="go" data-v="service" data-id="amc">${svgI.shield}<span class="tx"><b>Annual protection plans</b><span>Scheduled visits all year</span></span>${svgI.chev}</button>
     <button class="acc" data-act="tab" data-v="bookings">${svgI.cal}<span class="tx"><b>My bookings & warranties</b><span>${S.bookings.length} booking${S.bookings.length>1?'s':''}</span></span>${svgI.chev}</button>
     <button class="acc" data-act="coupons">${svgI.tag}<span class="tx"><b>Offers</b><span>${COUPONS.length} coupons</span></span>${svgI.chev}</button>
+    <button class="acc" data-act="skins">${svgI.palette}<span class="tx"><b>App colours</b><span>${SKINS.find(k=>k.id===skin).name}</span></span>${svgI.chev}</button>
     <button class="acc" data-act="help">${svgI.phone}<span class="tx"><b>Help & support</b><span>Call, WhatsApp or raise a ticket</span></span>${svgI.chev}</button>
     <button class="acc" data-act="about">${svgI.info}<span class="tx"><b>About this prototype</b><span>What is real and what is sample</span></span>${svgI.chev}</button>
    </div>
@@ -940,6 +987,8 @@ const ACT={
   addinspect:()=>{if(!PK.insp){PK.insp={id:'insp',n:'Free inspection visit',p:0,mrp:null,dur:'30 mins',pts:[],sid:'termite'}}S.cart.insp=1;closeSheet();syncAdds();bumpBadges();go('cart')},
   help:()=>openSheet(`<h3>Help & support</h3><p class="lead">Contact details will be YUVAS's real numbers once confirmed.</p><div class="card" style="box-shadow:none;border:1px solid var(--line)"><div class="kv">${svgI.phone}<span class="tx"><b>Call or WhatsApp</b><span>Number to be added</span></span></div></div><p class="lead" style="margin-top:14px">Working hours: 8 AM to 8 PM, all days (sample).</p>`),
   about:()=>openSheet(`<h3>About this prototype</h3><p class="lead">A clickable demo of the YUVAS customer app. It shows the flow, not final content.</p><ul style="padding-left:18px;color:var(--mut);line-height:1.7;margin:0"><li>All prices, coupons, ratings and review counts are samples.</li><li>Technician, profile and past booking are examples.</li><li>Payment, location, calls and live tracking are simulated.</li><li>Nothing you do here is sent to YUVAS.</li></ul>`),
+  skins:()=>skinSheet(),
+  skin:e=>{applySkin(e.dataset.k);document.querySelectorAll('.skin').forEach(b=>b.classList.toggle('on',b===e));const t=topv();if(t.v==='account')t.el.innerHTML=VIEWS.account();toast(SKINS.find(k=>k.id===skin).name+' applied')},
   closeSheet:()=>closeSheet(),
   reset:()=>{closeSheet();S.stack.forEach(x=>x.el&&x.el.remove());S=freshState();S.stack=[{v:'home'}];renderNav();mount(topv(),'tab');toast('Demo restarted')}
 };
