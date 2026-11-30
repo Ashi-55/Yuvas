@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YUVAS Pest Control – Book online (prototype)</title>
+<style>
+:root{--g:#14543A;--g2:#1B6A44;--gl:#EEF7F1;--a:#F7B316;--ink:#141813;--mut:#656D61;--line:#E3E6DF;--bg:#F6F7F5}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+button{font:inherit;cursor:pointer}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.bar{max-width:1120px;margin:auto;display:flex;align-items:center;gap:14px;padding:12px 16px}
+.logo{font-weight:800;font-size:22px;color:var(--g);display:flex;align-items:center;gap:8px}.logo i{width:30px;height:30px;border-radius:9px;background:var(--g);display:grid;place-items:center;color:var(--a);font-style:normal}
+.loc{color:var(--mut);font-size:13px}.sp{flex:1}
+.cartbtn{background:var(--g);color:#fff;border:0;border-radius:12px;padding:10px 16px;font-weight:700}
+.wrap{max-width:1120px;margin:auto;padding:16px;display:grid;grid-template-columns:1fr 320px;gap:24px}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}.side{display:none}}
+h1{font-size:34px;line-height:1.1;margin:8px 0 6px}h2{font-size:22px;margin:28px 0 12px}
+.sub{color:var(--mut)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+@media(max-width:560px){.tiles{grid-template-columns:repeat(3,1fr)}}
+.tile{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 6px;text-align:center;font-size:12.5px;font-weight:600;text-decoration:none;color:inherit}
+.tile:hover{border-color:var(--g2);transform:translateY(-2px)}.tile b{display:block;font-size:28px;margin-bottom:4px}
+.trust{display:flex;gap:18px;flex-wrap:wrap;background:var(--gl);border-radius:16px;padding:14px 16px;font-size:13px;font-weight:600;color:var(--g)}
+.hero{background:linear-gradient(135deg,var(--g),#0B2B1F);color:#fff;border-radius:22px;padding:26px;margin:6px 0 16px}
+.hero p{color:#cfe6d8;max-width:420px}.hero button{background:var(--a);border:0;border-radius:12px;padding:11px 18px;font-weight:800;margin-top:6px}
+.pk{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px;display:flex;gap:14px;justify-content:space-between}
+.pk h3{margin:0 0 4px;font-size:16px}.rate{font-size:12.5px;color:var(--mut)}.rate b{color:var(--ink)}
+.pk ul{margin:8px 0 0;padding-left:18px;color:var(--mut);font-size:13px}.price{font-weight:800;font-size:17px;margin-top:6px}.price s{font-weight:400;color:var(--mut);font-size:13px}
+.add{align-self:center;border:1.5px solid var(--g);background:var(--gl);color:var(--g);border-radius:12px;padding:9px 20px;font-weight:800;white-space:nowrap}
+.add.in{background:var(--g);color:#fff}
+.side{position:sticky;top:76px;align-self:start}.box{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+.row{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin:8px 0}.tot{font-weight:800;font-size:16px;border-top:1px solid var(--line);padding-top:10px}
+.cta{width:100%;background:var(--g);color:#fff;border:0;border-radius:12px;padding:13px;font-weight:800;margin-top:8px}.cta:disabled{opacity:.4}
+.mbar{display:none;position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px;z-index:25;align-items:center;justify-content:space-between}
+@media(max-width:860px){.mbar.on{display:flex}body{padding-bottom:70px}}
+.modal{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;justify-content:center;z-index:50}.modal.on{display:flex}
+.sheet{background:#fff;width:100%;max-width:520px;border-radius:24px 24px 0 0;max-height:92vh;overflow:auto;padding:20px}
+@media(min-width:600px){.modal{align-items:center}.sheet{border-radius:24px}}
+label{display:block;font-size:12px;font-weight:700;color:var(--mut);margin:12px 0 6px}
+input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600}.chip.on{background:var(--g);color:#fff;border-color:var(--g)}
+.ok{text-align:center;padding:10px}.ok .tick{width:76px;height:76px;border-radius:50%;background:var(--g);color:#fff;font-size:40px;display:grid;place-items:center;margin:8px auto;animation:p .4s}
+@keyframes p{from{transform:scale(.4);opacity:0}}
+.x{float:right;border:0;background:var(--line);border-radius:50%;width:32px;height:32px}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:24px}
+</style></head><body>
+<header><div class="bar"><div class="logo"><i>🛡</i>YUVAS</div><div class="loc">📍 Coimbatore ▾</div><div class="sp"></div><button class="cartbtn" onclick="openCheckout()">Cart (<span id="cn">0</span>)</button></div></header>
+<div class="wrap"><main>
+ <div class="hero"><h1>Pest-free home,<br>booked in a minute.</h1><p>Verified technicians • Safe chemicals • Written warranty. Pick a service, choose a slot, done.</p><button onclick="document.getElementById('p-cockroach').scrollIntoView({behavior:'smooth'})">Book a service</button></div>
+ <b>What are you looking for?</b><div class="tiles" id="tiles"></div>
+ <div class="trust"><span>✔ Verified professionals</span><span>✔ Transparent pricing</span><span>✔ Up to 5-year warranty</span><span>✔ Pay after service</span></div>
+ <div id="list"></div>
+</main>
+<aside class="side"><div class="box"><b>Cart</b><div id="side"></div></div>
+ <div class="box"><b>YUVAS Promise</b><div class="rate" style="margin-top:6px">Free re-service within warranty • Odourless gel options • Technician details & OTP shared before service</div></div></aside></div>
+<div class="mbar" id="mbar"><div><b id="mt">₹0</b><div class="rate" id="mc"></div></div><button class="cartbtn" onclick="openCheckout()">View cart</button></div>
+<div class="modal" id="m"><div class="sheet" id="sh"></div></div>
+<footer>Prototype for YUVAS Pest Control Services, Coimbatore • Sample prices and demo data only • No real payment or booking is made</footer>
+<script>
+const S=[
+{id:'cockroach',ic:'🪳',n:'Cockroach control',p:[['Kitchen only',899,1099,['Gel treatment in kitchen','1 visit • odourless','3-month warranty']],['Full home – 2 BHK',1299,1599,['Kitchen, bath & drains','2 visits (spray + gel)','3-month warranty']],['Full home – 3 BHK',1699,2099,['All rooms + balcony','2 visits (spray + gel)','3-month warranty']]]},
+{id:'termite',ic:'🐜',n:'Termite control',p:[['Anti-termite – 2 BHK',2499,2999,['Drill & inject treatment','Wood & furniture spray','5-year warranty']],['Anti-termite – 3 BHK',3299,3999,['Drill & inject treatment','Wood & furniture spray','5-year warranty']],['Pre-construction treatment',3999,null,['Soil poisoning at foundation','10-year warranty','Certificate issued']]]},
+{id:'bedbug',ic:'🛏',n:'Bed bug control',p:[['1 bedroom',1299,1599,['Mattress, frame & seams','Free follow-up spray','3-month warranty']],['2 bedrooms',1999,2399,['Mattress, frame & seams','Free follow-up spray','3-month warranty']]]},
+{id:'rodent',ic:'🐀',n:'Rodent control',p:[['Home rodent control',1199,1499,['Traps & bait stations','Entry-point proofing advice','Follow-up visit included']]]},
+{id:'fly',ic:'🪰',n:'Fly & mosquito',p:[['Fly control – home / shop',999,1199,['Breeding-source treatment','Residual spray + fogging','1-month warranty']]]},
+{id:'wood',ic:'🪵',n:'Wood borer',p:[['Furniture & doors',1799,2199,['Injection + surface treatment','Polish-safe','1-year warranty']]]},
+{id:'general',ic:'🏠',n:'General / home pest',p:[['General pest – ants, spiders',799,999,['Whole-home spray & gel','Indoor + perimeter','3-month warranty']],['Residential package',1099,1399,['Cockroach + ants + general','2–3 hrs','3-month warranty']]]},
+{id:'commercial',ic:'🏢',n:'Office / shop',p:[['Commercial pest control',3499,null,['Site survey & report','After-hours slots','Service certificate']]]},
+{id:'amc',ic:'📅',n:'Annual plans (AMC)',p:[['Home quarterly – 4 visits',3499,4299,['Every 3 months','Priority support','Renewal reminders']],['Business monthly – 12 visits',14999,null,['Audit-ready reports','Dedicated manager','Renewal reminders']]]}
+];
+let cart={},slot='10:00 – 12:00',day=0,pay='cash';
+const inr=n=>'₹'+n.toLocaleString('en-IN');
+document.getElementById('tiles').innerHTML=S.map(s=>`<a class="tile" href="#p-${s.id}"><b>${s.ic}</b>${s.n}</a>`).join('');
+document.getElementById('list').innerHTML=`<div class="pk" style="background:var(--gl);border-color:#cfe6d8"><div><h3>🔍 Free inspection</h3><div class="rate">Not sure what pest it is? A YUVAS expert visits, identifies it and shares a quote. No charge.</div></div><button class="add" onclick="add('inspect','Free inspection',0)">Book free</button></div>`+
+S.map(s=>`<h2 id="p-${s.id}">${s.ic} ${s.n}</h2>`+s.p.map((p,i)=>{const k=s.id+i;return `<div class="pk"><div><h3>${p[0]}</h3><div class="rate"><b>★ 4.8</b> (${120+i*37}+ bookings)</div><div class="price">${p[1]?inr(p[1]):''} ${p[2]?`<s>${inr(p[2])}</s>`:''}${p[1]>=3499&&p[2]==null?' <span class=rate>onwards</span>':''}</div><ul>${p[3].map(x=>`<li>${x}</li>`).join('')}</ul></div><button class="add" id="b-${k}" onclick="add('${k}','${p[0].replace(/'/g,'')} – ${s.n}',${p[1]})">Add</button></div>`}).join('')).join('');
+function add(k,n,pr){cart[k]?delete cart[k]:cart[k]={n,pr};render()}
+function render(){const ks=Object.keys(cart),t=ks.reduce((a,k)=>a+cart[k].pr,0);
+document.querySelectorAll('.add').forEach(b=>{const k=b.id.slice(2);if(b.id){b.textContent=cart[k]?'Added ✓':'Add';b.classList.toggle('in',!!cart[k])}});
+document.getElementById('cn').textContent=ks.length;
+document.getElementById('side').innerHTML=ks.length?ks.map(k=>`<div class="row"><span>${cart[k].n}</span><b>${cart[k].pr?inr(cart[k].pr):'FREE'}</b></div>`).join('')+`<div class="row tot"><span>Total</span><span>${inr(t)}</span></div><button class="cta" onclick="openCheckout()">Proceed to book</button>`:'<div class="rate" style="margin-top:8px">Your cart is empty. Add a service to get started.</div>';
+document.getElementById('mbar').classList.toggle('on',ks.length>0);document.getElementById('mt').textContent=inr(t);document.getElementById('mc').textContent=ks.length+' item(s)'}
+function close_(){document.getElementById('m').classList.remove('on')}
+function openCheckout(){const ks=Object.keys(cart);const sh=document.getElementById('sh');document.getElementById('m').classList.add('on');
+if(!ks.length){sh.innerHTML=`<button class="x" onclick="close_()">✕</button><h2 style="margin-top:0">Cart</h2><p class="rate">Your cart is empty.</p>`;return}
+const t=ks.reduce((a,k)=>a+cart[k].pr,0),days=[0,1,2,3,4,5,6].map(i=>{const d=new Date();d.setDate(d.getDate()+i);return d});
+sh.innerHTML=`<button class="x" onclick="close_()">✕</button><h2 style="margin-top:0">Checkout</h2>
+${ks.map(k=>`<div class="row"><span>${cart[k].n}</span><b>${cart[k].pr?inr(cart[k].pr):'FREE'}</b></div>`).join('')}
+<label>Name</label><input id="nm" placeholder="Your name"><label>Mobile</label><input id="mo" inputmode="numeric" placeholder="10-digit mobile">
+<label>Address</label><input id="ad" placeholder="Door no, street, area (Coimbatore)">
+<label>Date</label><div class="chips">${days.map((d,i)=>`<button class="chip ${i==day?'on':''}" onclick="day=${i};openCheckout()">${i==0?'Today':i==1?'Tomorrow':d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric'})}</button>`).join('')}</div>
+<label>Time slot</label><div class="chips">${['08:00 – 10:00','10:00 – 12:00','12:00 – 14:00','14:00 – 16:00','16:00 – 18:00'].map(s=>`<button class="chip ${s==slot?'on':''}" onclick="slot='${s}';openCheckout()">${s}</button>`).join('')}</div>
+<label>Payment</label><div class="chips"><button class="chip ${pay=='cash'?'on':''}" onclick="pay='cash';openCheckout()">Pay after service</button><button class="chip ${pay=='upi'?'on':''}" onclick="pay='upi';openCheckout()">UPI / Card (demo)</button></div>
+<div class="row tot" style="margin-top:16px"><span>Total (incl. GST)</span><span>${inr(t)}</span></div>
+<button class="cta" onclick="confirmBooking()">Confirm booking</button>`;
+['nm','mo','ad'].forEach(i=>{if(window['_'+i])document.getElementById(i).value=window['_'+i]})}
+function confirmBooking(){const v=i=>document.getElementById(i).value.trim();
+if(!v('nm')||v('mo').replace(/\D/g,'').length!=10||!v('ad')){alert('Please enter name, a 10-digit mobile and address.');return}
+const id='YP-'+Math.floor(10000+Math.random()*89999),otp=Math.floor(1000+Math.random()*8999),d=new Date();d.setDate(d.getDate()+day);
+document.getElementById('sh').innerHTML=`<div class="ok"><div class="tick">✓</div><h2 style="margin:6px 0">Booking confirmed!</h2><p class="rate">Booking ID <b>${id}</b><br>${d.toDateString()} • ${slot}<br>${v('ad')}</p>
+<div class="box" style="text-align:left"><b>What happens next</b><div class="rate" style="margin-top:6px">1. A verified YUVAS technician accepts your job<br>2. You get their name, photo & phone<br>3. Share this OTP when they arrive: <b style="font-size:18px;color:var(--g)">${otp}</b><br>4. Pay ${pay=='cash'?'after service':'online'} and download your invoice</div></div>
+<button class="cta" onclick="cart={};close_();render()">Done</button></div>`}
+render();
+</script></body></html>
