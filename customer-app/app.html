@@ -1,0 +1,951 @@
+<title>YUVAS Customer App</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: one phone-sized app. Full screen on a phone; on a wide screen it sits in a device frame beside a short brief. */
+:root{
+  --bg:#F3F5F1; --surface:#FFFFFF; --surface-2:#F5F7F3; --ink:#142019; --mut:#5E6B61; --line:#E1E7DE;
+  --brand:#14543A; --brand-ink:#FFFFFF; --brand-soft:#E5F1E9; --brand-text:#14543A;
+  --sun:#F7B316; --sun-ink:#2A1E02; --sun-soft:#FFF3D3; --danger:#B9442A; --good:#1F8A55;
+  --hero-a:#14543A; --hero-b:#0A2A1D; --hero-ink:#FFFFFF; --hero-mut:#BFDCCB;
+  --desk:#DCE5DC; --frame:#111813; --scrim:rgb(8 16 11 / .48);
+  --shadow:0 1px 2px rgb(20 40 25 / .05), 0 6px 22px rgb(20 40 25 / .08);
+  --shadow-pop:0 18px 50px rgb(10 42 29 / .22);
+  --font-d:"Bricolage Grotesque","Plus Jakarta Sans",system-ui,sans-serif;
+  --font-b:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0C120E; --surface:#141C17; --surface-2:#19231D; --ink:#E8EEE9; --mut:#99A69C; --line:#25312A;
+  --brand:#2A8355; --brand-ink:#FFFFFF; --brand-soft:#16301F; --brand-text:#86D3A8;
+  --sun-soft:#382B0C; --sun-ink:#2A1E02; --danger:#E0775D; --good:#5CC48D;
+  --hero-a:#145236; --hero-b:#07170F; --hero-mut:#A6CBB6;
+  --desk:#070A08; --frame:#000; --scrim:rgb(0 0 0 / .6);
+  --shadow:0 1px 2px rgb(0 0 0 / .3), 0 6px 22px rgb(0 0 0 / .35); --shadow-pop:0 18px 50px rgb(0 0 0 / .5);
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0C120E; --surface:#141C17; --surface-2:#19231D; --ink:#E8EEE9; --mut:#99A69C; --line:#25312A;
+  --brand:#2A8355; --brand-ink:#FFFFFF; --brand-soft:#16301F; --brand-text:#86D3A8;
+  --sun-soft:#382B0C; --sun-ink:#2A1E02; --danger:#E0775D; --good:#5CC48D;
+  --hero-a:#145236; --hero-b:#07170F; --hero-mut:#A6CBB6;
+  --desk:#070A08; --frame:#000; --scrim:rgb(0 0 0 / .6);
+  --shadow:0 1px 2px rgb(0 0 0 / .3), 0 6px 22px rgb(0 0 0 / .35); --shadow-pop:0 18px 50px rgb(0 0 0 / .5);
+  color-scheme:dark}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--desk);color:var(--ink);font-family:var(--font-b);font-size:14px;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+input,select{font:inherit;color:var(--ink)}
+:focus-visible{outline:2.5px solid var(--sun);outline-offset:2px;border-radius:10px}
+h1,h2,h3{font-family:var(--font-d);text-wrap:balance;margin:0;letter-spacing:-.01em}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- desk + frame ---------- */
+.desk{height:100%;display:flex;align-items:center;justify-content:center;gap:56px}
+.brief{display:none;max-width:330px}
+.brief h1{font-size:34px;line-height:1.05;margin-bottom:12px}
+.brief p{color:var(--mut);line-height:1.6;margin:0 0 12px}
+.brief .eyebrow{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--brand-text);margin-bottom:10px}
+.brief ul{padding-left:18px;color:var(--mut);line-height:1.7;margin:0 0 18px}
+.brief .ghost{border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 16px;font-weight:700}
+.phone{position:relative;width:100%;height:100%;background:var(--bg);overflow:hidden;isolation:isolate}
+@media (min-width:640px){
+  .phone{width:392px;height:min(844px, calc(100% - 40px));border-radius:46px;border:11px solid var(--frame);box-shadow:var(--shadow-pop)}
+}
+@media (min-width:1000px){.brief{display:block}}
+
+/* ---------- screens ---------- */
+.stage{position:absolute;inset:0}
+.screen{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;background:var(--bg);padding-bottom:150px;scrollbar-width:none;overscroll-behavior:contain}
+.screen::-webkit-scrollbar{display:none}
+.screen.under{pointer-events:none}
+.pad{padding-left:16px;padding-right:16px}
+.vgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+
+.topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:12px 14px;background:color-mix(in srgb, var(--bg) 88%, transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:box-shadow .25s}
+.topbar h2{font-size:17px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar.float{position:absolute;left:0;right:0;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+.topbar.float h2{opacity:0;transform:translateY(6px);transition:.25s}
+.topbar.float.solid{position:sticky;background:color-mix(in srgb, var(--bg) 92%, transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 1px 0 var(--line)}
+.topbar.float.solid h2{opacity:1;transform:none}
+.iconbtn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--surface);box-shadow:var(--shadow);flex:none;transition:transform .15s}
+.iconbtn:active{transform:scale(.9)}
+.iconbtn svg{width:19px;height:19px}
+
+/* ---------- home hero ---------- */
+.hero{background:radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--sun) 22%, transparent), transparent 55%), linear-gradient(160deg,var(--hero-a),var(--hero-b));color:var(--hero-ink);padding:16px 16px 28px;border-radius:0 0 28px 28px;position:relative;overflow:hidden}
+.hero .rowtop{display:flex;align-items:center;gap:10px}
+.locbtn{flex:1;min-width:0;text-align:left;display:flex;gap:8px;align-items:center}
+.locbtn svg{width:20px;height:20px;color:var(--sun);flex:none}
+.locbtn b{display:block;font-size:15px}
+.locbtn span{display:block;font-size:12px;color:var(--hero-mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero .cartic{background:rgb(255 255 255 / .12);box-shadow:none;color:var(--hero-ink);position:relative}
+.badge{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--sun);color:var(--sun-ink);font-size:11px;font-weight:800;display:grid;place-items:center}
+.badge[hidden]{display:none}
+.badge.bump{animation:bump .45s cubic-bezier(.3,1.6,.5,1)}
+.hello{margin:22px 0 4px;font-size:13px;color:var(--hero-mut);font-weight:600}
+.hero h1{font-size:28px;line-height:1.1;max-width:300px}
+.hero h1 em{font-style:normal;color:var(--sun)}
+.search{margin-top:18px;width:100%;display:flex;align-items:center;gap:10px;background:var(--surface);color:var(--mut);border-radius:14px;padding:13px 14px;box-shadow:var(--shadow);text-align:left}
+.search svg{width:18px;height:18px;flex:none}
+.rot{position:relative;height:20px;overflow:hidden;flex:1}
+.rot span{position:absolute;left:0;top:0;white-space:nowrap;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s}
+.rot span.out{transform:translateY(-100%);opacity:0}
+.rot span.in{transform:translateY(100%);opacity:0}
+.hero .bugs{position:absolute;right:-10px;top:58px;width:120px;opacity:.13;pointer-events:none;color:var(--hero-ink)}
+.hero .bugs svg{animation:drift 7s ease-in-out infinite}
+
+/* ---------- sections ---------- */
+.sec{margin-top:26px}
+.sechead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+.sechead h2{font-size:19px}
+.link{color:var(--brand-text);font-weight:700;font-size:13px}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px}
+.cat{display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;font-size:11.5px;font-weight:700;line-height:1.2}
+.cat .tile{width:100%;aspect-ratio:1;max-width:76px;border-radius:20px;display:grid;place-items:center;position:relative;transition:transform .2s}
+.cat .tile svg{width:62%;height:62%}
+.cat:active .tile{transform:scale(.92)}
+.cat .new{position:absolute;top:-6px;right:-4px;background:var(--sun);color:var(--sun-ink);font-size:9px;font-weight:800;border-radius:6px;padding:2px 5px}
+
+.banners{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0 16px;scroll-padding:0 16px}
+.banners::-webkit-scrollbar{display:none}
+.banner{flex:0 0 88%;scroll-snap-align:start;border-radius:20px;padding:18px;min-height:140px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:12px;text-align:left}
+.banner small{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;opacity:.8}
+.banner h3{font-size:19px;line-height:1.15;max-width:200px}
+.banner .pill{align-self:flex-start;border-radius:999px;padding:7px 13px;font-size:12px;font-weight:800}
+.banner svg.art{position:absolute;right:-6px;bottom:-8px;width:120px;height:120px;opacity:.9}
+.b1{background:var(--sun);color:var(--sun-ink)} .b1 .pill{background:var(--sun-ink);color:var(--sun)}
+.b2{background:linear-gradient(135deg,#21506B,#122C3D);color:#fff} .b2 .pill{background:#fff;color:#122C3D}
+.b3{background:linear-gradient(135deg,#7A4B1E,#3E250D);color:#fff} .b3 .pill{background:#fff;color:#3E250D}
+.dots{display:flex;gap:5px;justify-content:center;margin-top:10px}
+.dots i{width:6px;height:6px;border-radius:3px;background:var(--line);transition:width .3s,background .3s}
+.dots i.on{width:18px;background:var(--brand)}
+
+.hscroll{display:flex;gap:12px;overflow-x:auto;padding:2px 16px 8px;scrollbar-width:none}
+.hscroll::-webkit-scrollbar{display:none}
+.mini{flex:0 0 172px;background:var(--surface);border-radius:18px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+.mini .art{height:92px;display:grid;place-items:center;position:relative}
+.mini .art svg{width:58px;height:58px}
+.mini .off{position:absolute;left:8px;top:8px;background:var(--surface);color:var(--good);font-size:10.5px;font-weight:800;border-radius:6px;padding:3px 6px}
+.mini .body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:3px;flex:1}
+.mini b{font-size:13.5px;line-height:1.25}
+.mini .sub{font-size:11.5px;color:var(--mut)}
+.mini .foot{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:8px;gap:6px}
+
+.inspect{display:flex;gap:14px;align-items:center;background:var(--brand-soft);border-radius:20px;padding:16px;text-align:left;width:100%}
+.inspect svg{width:46px;height:46px;flex:none;color:var(--brand-text)}
+.inspect b{font-family:var(--font-d);font-size:16px;display:block;margin-bottom:3px}
+.inspect span{font-size:12.5px;color:var(--mut);line-height:1.45;display:block}
+
+.trust{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.trust div{background:var(--surface);border-radius:16px;padding:13px;display:flex;gap:10px;align-items:flex-start;box-shadow:var(--shadow)}
+.trust svg{width:22px;height:22px;color:var(--brand-text);flex:none}
+.trust b{display:block;font-size:12.5px;margin-bottom:2px}
+.trust span{font-size:11px;color:var(--mut);line-height:1.35}
+.areas{display:flex;flex-wrap:wrap;gap:7px}
+.areas span{font-size:12px;font-weight:600;padding:6px 11px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--mut)}
+.note{margin:26px 16px 0;font-size:11.5px;color:var(--mut);line-height:1.5;text-align:center}
+.note b{color:var(--ink)}
+
+/* ---------- price + add ---------- */
+.price{font-weight:800;font-size:15px}
+.price s{font-weight:500;color:var(--mut);font-size:12px;margin-left:4px}
+.sample{font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);background:var(--surface-2);border:1px dashed var(--line);border-radius:5px;padding:1px 5px;vertical-align:2px;margin-left:4px;white-space:nowrap}
+.addc{flex:none;min-width:82px;height:36px;display:flex;justify-content:flex-end}
+.add{height:36px;min-width:82px;padding:0 16px;border-radius:10px;border:1.5px solid var(--brand);color:var(--brand-text);background:var(--surface);font-weight:800;font-size:13.5px;box-shadow:0 2px 8px rgb(20 84 58 / .12);transition:transform .15s}
+.add:active{transform:scale(.92)}
+.step{height:36px;min-width:82px;display:flex;align-items:center;justify-content:space-between;border-radius:10px;background:var(--brand);color:var(--brand-ink);font-weight:800;overflow:hidden}
+.step button{width:28px;height:36px;font-size:18px;line-height:1;display:grid;place-items:center}
+.step .q{min-width:18px;text-align:center;font-size:14px;display:inline-block}
+.morph{animation:morph .35s cubic-bezier(.3,1.5,.5,1)}
+.roll{animation:roll .28s cubic-bezier(.2,.8,.2,1)}
+
+/* ---------- service page ---------- */
+.shero{height:230px;position:relative;display:grid;place-items:center;overflow:hidden}
+.shero::after{content:"";position:absolute;inset:auto 0 0;height:60px;background:linear-gradient(transparent,var(--bg))}
+.shero svg.big{width:128px;height:128px;position:relative;z-index:1;animation:hover 4s ease-in-out infinite}
+.shero .ring{position:absolute;border-radius:50%;border:1.5px solid currentColor;opacity:.18}
+.sinfo{padding:4px 16px 0;position:relative}
+.sinfo h1{font-size:26px;line-height:1.1}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px;background:var(--surface);box-shadow:var(--shadow)}
+.chip svg{width:14px;height:14px}
+.star{color:var(--sun)}
+.promise{margin:16px 16px 0;display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;background:var(--brand-soft);border-radius:16px;padding:12px 14px}
+.promise::-webkit-scrollbar{display:none}
+.promise div{flex:none;display:flex;gap:7px;align-items:center;font-size:12px;font-weight:700;color:var(--brand-text)}
+.promise svg{width:16px;height:16px}
+.pills{position:sticky;top:62px;z-index:4;background:var(--bg);display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:12px 16px 10px;margin-top:14px;border-bottom:1px solid var(--line)}
+.pills::-webkit-scrollbar{display:none}
+.pills button{flex:none;font-size:12.5px;font-weight:700;padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--mut);transition:background .25s,color .25s,border-color .25s}
+.pills button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.group{padding:22px 16px 0}
+.group h3{font-size:18px;margin-bottom:12px}
+.pkg{background:var(--surface);border-radius:18px;box-shadow:var(--shadow);padding:16px;display:flex;gap:12px;margin-bottom:12px}
+.pkg .info{flex:1;min-width:0}
+.pkg .tag{display:inline-block;font-size:10.5px;font-weight:800;color:var(--good);background:color-mix(in srgb, var(--good) 12%, transparent);border-radius:6px;padding:2px 7px;margin-bottom:6px}
+.pkg h4{margin:0 0 4px;font-size:15.5px}
+.rate{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:4px}
+.rate svg{width:12px;height:12px}
+.pkg .pr{display:flex;align-items:baseline;gap:6px;margin:8px 0 2px;flex-wrap:wrap}
+.pkg .dur{font-size:12px;color:var(--mut)}
+.pkg ul{margin:10px 0 0;padding:10px 0 0;border-top:1px dashed var(--line);list-style:none;display:grid;gap:5px}
+.pkg li{font-size:12.5px;color:var(--mut);display:flex;gap:7px;line-height:1.4}
+.pkg li::before{content:"";flex:none;width:5px;height:5px;border-radius:50%;background:var(--brand-text);margin-top:6px;opacity:.7}
+.pkg .side{display:flex;flex-direction:column;align-items:center;gap:8px}
+.pkg .thumb{width:82px;height:72px;border-radius:14px;display:grid;place-items:center}
+.pkg .thumb svg{width:44px;height:44px}
+.how{display:grid;gap:0;margin-top:4px}
+.how div{display:flex;gap:12px;position:relative;padding-bottom:16px}
+.how div:not(:last-child)::before{content:"";position:absolute;left:13px;top:28px;bottom:2px;width:2px;background:var(--line)}
+.how i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--brand-soft);color:var(--brand-text);font-style:normal;font-weight:800;display:grid;place-items:center;font-size:12px}
+.how b{display:block;font-size:13.5px;margin-top:4px}
+.how span{font-size:12.5px;color:var(--mut);line-height:1.45}
+.faq{background:var(--surface);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.faq details{border-bottom:1px solid var(--line)}
+.faq details:last-child{border:0}
+.faq summary{list-style:none;cursor:pointer;padding:14px 16px;font-weight:700;font-size:13.5px;display:flex;justify-content:space-between;gap:10px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:18px;line-height:1;color:var(--mut);transition:transform .25s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq p{margin:0;padding:0 16px 14px;color:var(--mut);font-size:13px;line-height:1.55;animation:fadeUp .3s ease both}
+
+/* ---------- list rows ---------- */
+.rowcard{display:flex;gap:14px;align-items:center;background:var(--surface);border-radius:18px;box-shadow:var(--shadow);padding:12px;width:100%;text-align:left;margin-bottom:10px;transition:transform .15s}
+.rowcard:active{transform:scale(.98)}
+.rowcard .thumb{width:62px;height:62px;border-radius:16px;display:grid;place-items:center;flex:none}
+.rowcard .thumb svg{width:38px;height:38px}
+.rowcard .tx{flex:1;min-width:0}
+.rowcard b{display:block;font-size:15px;margin-bottom:2px}
+.rowcard .sub{font-size:12px;color:var(--mut)}
+.chev{width:18px;height:18px;color:var(--mut);flex:none}
+
+/* ---------- search ---------- */
+.sfield{flex:1;display:flex;align-items:center;gap:8px;background:var(--surface);border-radius:12px;padding:0 12px;box-shadow:var(--shadow)}
+.sfield svg{width:17px;height:17px;color:var(--mut)}
+.sfield input{flex:1;border:0;background:none;padding:11px 0;outline:none;min-width:0}
+.res{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.res .thumb{width:48px;height:48px;border-radius:13px;display:grid;place-items:center;flex:none}
+.res .thumb svg{width:30px;height:30px}
+.res .tx{flex:1;min-width:0}
+.res b{font-size:13.5px;display:block}
+.res .sub{font-size:11.5px;color:var(--mut)}
+.sugg{display:flex;flex-wrap:wrap;gap:8px}
+.sugg button{padding:8px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:12.5px;font-weight:600}
+
+/* ---------- cart ---------- */
+.card{background:var(--surface);border-radius:18px;box-shadow:var(--shadow);padding:16px}
+.citem{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.citem:last-child{border:0;padding-bottom:0}
+.citem:first-child{padding-top:0}
+.citem .tx{flex:1;min-width:0}
+.citem b{font-size:13.5px;display:block;line-height:1.3}
+.citem .sub{font-size:11.5px;color:var(--mut)}
+.citem .amt{font-weight:800;font-size:13.5px;min-width:62px;text-align:right}
+.billrow{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;padding:5px 0}
+.billrow.disc{color:var(--good)}
+.billrow.tot{font-weight:800;font-size:16px;border-top:1px dashed var(--line);margin-top:8px;padding-top:12px}
+.couponrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left}
+.couponrow svg{width:24px;height:24px;color:var(--good);flex:none}
+.couponrow .tx{flex:1}
+.couponrow b{display:block;font-size:13.5px}
+.couponrow span{font-size:12px;color:var(--mut)}
+.opt{display:flex;align-items:center;gap:12px;padding:12px 0;width:100%;text-align:left;border-bottom:1px solid var(--line)}
+.opt:last-child{border:0;padding-bottom:0}
+.opt .radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;transition:border-color .2s}
+.opt .radio::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--brand);transform:scale(0);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.opt.on .radio{border-color:var(--brand)}
+.opt.on .radio::after{transform:scale(1)}
+.opt b{display:block;font-size:13.5px}
+.opt span{font-size:12px;color:var(--mut)}
+.kv{display:flex;gap:12px;align-items:flex-start}
+.kv svg{width:20px;height:20px;color:var(--brand-text);flex:none;margin-top:2px}
+.kv .tx{flex:1;min-width:0}
+.kv b{display:block;font-size:13.5px}
+.kv span{font-size:12.5px;color:var(--mut);line-height:1.4}
+.kv .link{flex:none}
+.empty{text-align:center;padding:60px 24px 0}
+.empty svg{width:120px;height:120px;margin-bottom:14px}
+.empty h2{font-size:20px;margin-bottom:6px}
+.empty p{color:var(--mut);margin:0 0 18px}
+
+/* ---------- bottom chrome ---------- */
+.cta{width:100%;height:50px;border-radius:14px;background:var(--brand);color:var(--brand-ink);font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s,opacity .2s}
+.cta:active{transform:scale(.97)}
+.cta[disabled]{opacity:.5;pointer-events:none}
+.cta.ghost{background:var(--surface);color:var(--brand-text);border:1.5px solid var(--brand)}
+.nav{position:absolute;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);background:var(--surface);border-top:1px solid var(--line);padding:6px 6px calc(10px + env(safe-area-inset-bottom,0px));transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.nav.hide{transform:translateY(110%)}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:700;color:var(--mut);padding:4px 0;position:relative}
+.nav button .ib{width:52px;height:30px;border-radius:15px;display:grid;place-items:center;transition:background .3s}
+.nav button svg{width:21px;height:21px;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.nav button.on{color:var(--brand-text)}
+.nav button.on .ib{background:var(--brand-soft)}
+.nav button.on svg{transform:translateY(-1px) scale(1.08)}
+.nav .dot{position:absolute;top:2px;right:calc(50% - 22px);width:8px;height:8px;border-radius:50%;background:var(--danger);border:2px solid var(--surface)}
+.cartbar{position:absolute;left:12px;right:12px;z-index:19;bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--brand);color:var(--brand-ink);border-radius:16px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow-pop);transform:translateY(160%);transition:transform .45s cubic-bezier(.3,1.35,.5,1),bottom .35s cubic-bezier(.2,.8,.2,1)}
+.cartbar.on{transform:none}
+.cartbar.low{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+.cartbar .tx{flex:1;min-width:0}
+.cartbar b{font-size:16px;display:block}
+.cartbar span{font-size:11.5px;opacity:.8}
+.cartbar .go{background:var(--sun);color:var(--sun-ink);border-radius:11px;padding:10px 14px;font-weight:800;display:flex;gap:6px;align-items:center}
+.cartbar .go svg{width:16px;height:16px}
+.cartbar .bag{width:34px;height:34px;border-radius:10px;background:rgb(255 255 255 / .14);display:grid;place-items:center}
+.cartbar .bag svg{width:19px;height:19px}
+.cartbar.pulse .bag{animation:bump .45s cubic-bezier(.3,1.6,.5,1)}
+.dock{position:absolute;left:0;right:0;bottom:0;z-index:19;background:var(--surface);border-top:1px solid var(--line);padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:12px;align-items:center}
+.dock .tx{flex:1}
+.dock b{font-size:17px;display:block}
+.dock span{font-size:11.5px;color:var(--mut)}
+.dock .cta{width:auto;flex:1.4;padding:0 18px}
+
+/* ---------- sheet + toast ---------- */
+.scrim{position:absolute;inset:0;z-index:40;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity .3s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:41;background:var(--surface);border-radius:26px 26px 0 0;max-height:86%;overflow-y:auto;padding:10px 18px calc(20px + env(safe-area-inset-bottom,0px));transform:translateY(105%);transition:transform .42s cubic-bezier(.2,.9,.25,1)}
+.sheet.on{transform:none}
+.sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+.sheet h3{font-size:19px;margin-bottom:4px}
+.sheet .lead{font-size:12.5px;color:var(--mut);margin:0 0 14px}
+.daypick{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.daypick::-webkit-scrollbar{display:none}
+.daypick button{flex:none;width:60px;padding:9px 0;border-radius:14px;border:1.5px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:2px;transition:.2s}
+.daypick small{font-size:10.5px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.daypick b{font-size:17px}
+.daypick button.on{border-color:var(--brand);background:var(--brand-soft)}
+.times{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.times button{padding:12px 6px;border-radius:12px;border:1.5px solid var(--line);font-weight:700;font-size:13px;transition:.2s}
+.times button.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-text)}
+.times button[disabled]{opacity:.4;text-decoration:line-through;cursor:not-allowed}
+.lbl{display:block;font-size:12px;font-weight:700;color:var(--mut);margin:14px 0 6px}
+.inp{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface-2);outline:none;transition:border-color .2s}
+.inp:focus{border-color:var(--brand)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{padding:8px 13px;border-radius:999px;border:1.5px solid var(--line);font-size:12.5px;font-weight:700;transition:.2s}
+.chips button.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-text)}
+.toast{position:absolute;left:14px;right:14px;top:calc(12px + env(safe-area-inset-top,0px));z-index:60;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 14px;font-size:13px;font-weight:600;display:flex;gap:10px;align-items:center;box-shadow:var(--shadow-pop);transform:translateY(calc(-100% - 70px));opacity:0;transition:transform .4s cubic-bezier(.3,1.3,.5,1),opacity .3s}
+.toast.on{transform:none;opacity:1}
+.toast svg{width:18px;height:18px;color:var(--sun);flex:none}
+.flyer{position:fixed;z-index:100;width:14px;height:14px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 3px rgb(247 179 22 / .3);pointer-events:none}
+.spin{width:18px;height:18px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite}
+.skel{border-radius:12px;background:linear-gradient(90deg,var(--surface-2) 25%,var(--line) 50%,var(--surface-2) 75%);background-size:200% 100%;animation:shimmer 1.1s linear infinite}
+
+/* ---------- success + booking ---------- */
+.success{min-height:100%;display:flex;flex-direction:column;align-items:center;text-align:center;padding:70px 20px 40px}
+.tick{width:108px;height:108px;border-radius:50%;background:var(--brand);display:grid;place-items:center;animation:popin .55s cubic-bezier(.3,1.5,.5,1) both;box-shadow:0 0 0 0 color-mix(in srgb, var(--brand) 45%, transparent);position:relative}
+.tick::before,.tick::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--brand);animation:ripple 1.8s .4s ease-out infinite}
+.tick::after{animation-delay:1.1s}
+.tick svg{width:56px;height:56px}
+.tick path{stroke-dasharray:60;stroke-dashoffset:60;animation:draw .5s .4s ease forwards}
+.success h1{font-size:26px;margin:24px 0 6px}
+.success>p{color:var(--mut);margin:0 0 20px}
+.otp{display:flex;gap:6px;justify-content:center;margin-top:8px}
+.otp span{width:40px;height:46px;border-radius:11px;background:var(--brand-soft);color:var(--brand-text);display:grid;place-items:center;font-family:var(--font-d);font-size:22px;font-weight:800;animation:fadeUp .4s ease both}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:999px;background:var(--sun-soft);color:var(--ink)}
+.status.done{background:color-mix(in srgb, var(--good) 15%, transparent);color:var(--good)}
+.status .live{width:7px;height:7px;border-radius:50%;background:var(--sun);animation:blink 1.2s ease-in-out infinite}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:flex;gap:12px;position:relative;padding-bottom:18px}
+.tl li:last-child{padding-bottom:0}
+.tl li:not(:last-child)::before{content:"";position:absolute;left:11px;top:24px;bottom:0;width:2px;background:var(--line)}
+.tl li.done:not(:last-child)::before{background:var(--brand)}
+.tl .dot2{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);background:var(--surface);display:grid;place-items:center;transition:.4s}
+.tl li.done .dot2{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.tl li.cur .dot2{border-color:var(--sun);box-shadow:0 0 0 5px color-mix(in srgb, var(--sun) 25%, transparent);animation:glow 1.4s ease-in-out infinite}
+.tl .dot2 svg{width:13px;height:13px}
+.tl b{display:block;font-size:13.5px}
+.tl span{font-size:12px;color:var(--mut)}
+.tl li.todo b{color:var(--mut)}
+.tech{display:flex;gap:12px;align-items:center}
+.avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--sun),#E08A0B);color:var(--sun-ink);display:grid;place-items:center;font-weight:800;font-family:var(--font-d);flex:none}
+.stars{display:flex;gap:6px;justify-content:center}
+.stars button svg{width:32px;height:32px;color:var(--line);transition:transform .2s,color .2s}
+.stars button.on svg{color:var(--sun);transform:scale(1.12)}
+.confetti{position:absolute;inset:0;width:100%;height:100%;z-index:50;pointer-events:none}
+.acc{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.acc:last-child{border:0}
+.acc svg{width:20px;height:20px;color:var(--brand-text);flex:none}
+.acc .tx{flex:1}
+.acc b{display:block;font-size:14px}
+.acc span{font-size:12px;color:var(--mut)}
+
+/* ---------- motion ---------- */
+.stagger>*{animation:fadeUp .5s cubic-bezier(.2,.8,.2,1) both}
+.stagger>*:nth-child(1){animation-delay:.03s}.stagger>*:nth-child(2){animation-delay:.07s}.stagger>*:nth-child(3){animation-delay:.11s}.stagger>*:nth-child(4){animation-delay:.15s}.stagger>*:nth-child(5){animation-delay:.19s}.stagger>*:nth-child(6){animation-delay:.23s}.stagger>*:nth-child(7){animation-delay:.27s}.stagger>*:nth-child(8){animation-delay:.31s}.stagger>*:nth-child(n+9){animation-delay:.35s}
+.popkids>*{animation:popin .5s cubic-bezier(.3,1.5,.5,1) both}
+.popkids>*:nth-child(1){animation-delay:.08s}.popkids>*:nth-child(2){animation-delay:.12s}.popkids>*:nth-child(3){animation-delay:.16s}.popkids>*:nth-child(4){animation-delay:.2s}.popkids>*:nth-child(5){animation-delay:.24s}.popkids>*:nth-child(6){animation-delay:.28s}.popkids>*:nth-child(7){animation-delay:.32s}.popkids>*:nth-child(8){animation-delay:.36s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes popin{0%{opacity:0;transform:scale(.6)}70%{transform:scale(1.06)}100%{opacity:1;transform:none}}
+@keyframes morph{0%{transform:scale(.75)}100%{transform:none}}
+@keyframes roll{from{transform:translateY(-70%);opacity:0}to{transform:none;opacity:1}}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+@keyframes drift{0%,100%{transform:translate(0,0) rotate(-8deg)}50%{transform:translate(-8px,10px) rotate(6deg)}}
+@keyframes hover{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(3deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shimmer{to{background-position:-200% 0}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes ripple{0%{transform:scale(1);opacity:.6}100%{transform:scale(1.9);opacity:0}}
+@keyframes blink{50%{opacity:.25}}
+@keyframes glow{50%{box-shadow:0 0 0 9px color-mix(in srgb, var(--sun) 8%, transparent)}}
+@keyframes ringgrow{from{transform:scale(.4);opacity:0}to{transform:none}}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+
+<div class="desk">
+  <aside class="brief">
+    <div class="eyebrow">Clickable prototype</div>
+    <h1>YUVAS Pest Control, in your pocket</h1>
+    <p>A customer app for Coimbatore homes and shops. Pick a pest, add a package, choose a slot and book. Try it in the phone.</p>
+    <ul>
+      <li>Prices marked <span class="sample">Sample</span> are placeholders, not YUVAS rates.</li>
+      <li>Payment, technician tracking and calls are simulated.</li>
+      <li>No booking is sent anywhere.</li>
+    </ul>
+    <button class="ghost" data-act="reset">Restart demo</button>
+  </aside>
+  <div class="phone" id="phone">
+    <div class="stage" id="stage"></div>
+    <div class="cartbar" id="cartbar" role="region" aria-label="Cart summary">
+      <div class="bag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></div>
+      <div class="tx"><b class="num" id="cbTotal">₹0</b><span id="cbCount">0 items</span></div>
+      <button class="go" data-act="go" data-v="cart">View cart <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+    <nav class="nav" id="nav" aria-label="Main"></nav>
+    <div class="scrim" id="scrim" data-act="closeSheet"></div>
+    <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <canvas class="confetti" id="confetti"></canvas>
+  </div>
+</div>
+
+<script>
+/* ================= data (prices are placeholders) ================= */
+const IC = {
+  roach:c=>`<svg viewBox="0 0 64 64" fill="none"><g stroke="${c}" stroke-width="2.4" stroke-linecap="round"><path d="M27 17C22 9 16 6 9 6M37 17c5-8 11-11 18-11M22 30l-11-6M21 38H8M23 46l-10 8M42 30l11-6M43 38h13M41 46l10 8"/></g><ellipse cx="32" cy="38" rx="12.5" ry="18" fill="${c}"/><ellipse cx="32" cy="19.5" rx="7.5" ry="5.5" fill="${c}"/><path d="M32 25v29" stroke="#fff" stroke-opacity=".4" stroke-width="1.6"/><ellipse cx="27" cy="33" rx="3" ry="7" fill="#fff" fill-opacity=".18"/></svg>`,
+  termite:c=>`<svg viewBox="0 0 64 64" fill="none"><g stroke="${c}" stroke-width="2.3" stroke-linecap="round"><path d="M26 25l-12-4M26 29l-14 3M27 33l-11 9M38 25l12-4M38 29l14 3M37 33l11 9M28 9l-3-5M36 9l3-5"/></g><circle cx="32" cy="14" r="6.5" fill="${c}"/><ellipse cx="32" cy="27" rx="6" ry="6" fill="${c}"/><ellipse cx="32" cy="46" rx="10" ry="14" fill="${c}" fill-opacity=".55"/><path d="M23 42h18M23 48h18M25 54h14" stroke="${c}" stroke-width="1.6"/></svg>`,
+  bedbug:c=>`<svg viewBox="0 0 64 64" fill="none"><g stroke="${c}" stroke-width="2.3" stroke-linecap="round"><path d="M17 30l-8-4M16 38l-9 1M18 46l-7 6M47 30l8-4M48 38l9 1M46 46l7 6M28 13l-4-6M36 13l4-6"/></g><ellipse cx="32" cy="38" rx="16" ry="17" fill="${c}"/><ellipse cx="32" cy="17" rx="6" ry="5" fill="${c}"/><path d="M19 33h26M18 40h28M21 47h22" stroke="#fff" stroke-opacity=".3" stroke-width="1.8"/></svg>`,
+  mosquito:c=>`<svg viewBox="0 0 64 64" fill="none"><ellipse cx="20" cy="22" rx="14" ry="6" transform="rotate(-25 20 22)" fill="${c}" fill-opacity=".25" stroke="${c}" stroke-width="1.5"/><ellipse cx="44" cy="22" rx="14" ry="6" transform="rotate(25 44 22)" fill="${c}" fill-opacity=".25" stroke="${c}" stroke-width="1.5"/><g stroke="${c}" stroke-width="2" stroke-linecap="round"><path d="M30 36c-6 4-10 10-14 22M31 38c-3 6-5 12-6 20M34 36c6 4 10 10 14 22M33 38c3 6 5 12 6 20M32 14V4"/></g><path d="M32 18v32" stroke="${c}" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="15" r="4.5" fill="${c}"/></svg>`,
+  rodent:c=>`<svg viewBox="0 0 64 64" fill="none"><path d="M12 42c-6 0-9-4-8-9 1-4 5-5 8-3" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="29" cy="40" rx="18" ry="12" fill="${c}"/><circle cx="46" cy="33" r="9" fill="${c}"/><circle cx="44" cy="23" r="6" fill="${c}"/><circle cx="44" cy="23" r="3.2" fill="#fff" fill-opacity=".3"/><circle cx="49" cy="31" r="1.7" fill="#fff"/><circle cx="55" cy="35" r="2" fill="${c}"/><path d="M53 36l7-1M53 38l7 2" stroke="${c}" stroke-width="1.3" stroke-linecap="round"/><path d="M22 51v3M34 51v3" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/></svg>`,
+  spray:c=>`<svg viewBox="0 0 64 64" fill="none"><rect x="20" y="26" width="20" height="32" rx="6" fill="${c}"/><path d="M24 26v-8h12v8" fill="${c}" fill-opacity=".7"/><path d="M36 18h8l2 4h-10" fill="${c}"/><rect x="24" y="36" width="12" height="12" rx="3" fill="#fff" fill-opacity=".3"/><g fill="${c}"><circle cx="52" cy="14" r="2"/><circle cx="56" cy="21" r="2.4"/><circle cx="51" cy="26" r="1.6"/><circle cx="58" cy="11" r="1.4"/></g><path d="M8 12l2 4 4 2-4 2-2 4-2-4-4-2 4-2z" fill="${c}" fill-opacity=".6"/></svg>`,
+  ant:c=>`<svg viewBox="0 0 64 64" fill="none"><g stroke="${c}" stroke-width="2.2" stroke-linecap="round"><path d="M29 30l-10-8M29 33l-13 1M30 36l-9 10M35 30l10-8M35 33l13 1M34 36l9 10M30 12l-5-7M34 12l5-7"/></g><circle cx="32" cy="16" r="6" fill="${c}"/><ellipse cx="32" cy="32" rx="5" ry="7" fill="${c}"/><ellipse cx="32" cy="49" rx="9" ry="11" fill="${c}"/><ellipse cx="29" cy="46" rx="2.5" ry="4" fill="#fff" fill-opacity=".25"/></svg>`,
+  shield:c=>`<svg viewBox="0 0 64 64" fill="none"><path d="M32 5l22 8v16c0 15-10 25-22 30C20 54 10 44 10 29V13z" fill="${c}"/><path d="M32 11l16 6v12c0 11-7 18-16 22z" fill="#fff" fill-opacity=".2"/><path d="M22 31l7 7 14-15" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  lens:c=>`<svg viewBox="0 0 64 64" fill="none"><circle cx="27" cy="27" r="17" stroke="${c}" stroke-width="5"/><path d="M40 40l15 15" stroke="${c}" stroke-width="7" stroke-linecap="round"/><path d="M20 22c2-4 6-6 10-5" stroke="${c}" stroke-width="3" stroke-linecap="round" opacity=".5"/></svg>`
+};
+const svgI = {
+  pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  bag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>',
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  chev:'<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>',
+  star:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2 6.4 20.2l1.1-6.3L2.9 9.5l6.3-.9z"/></svg>',
+  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>',
+  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>',
+  leaf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15"/><path d="M5 19 13 11"/></svg>',
+  cash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>',
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>',
+  grid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>',
+  cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
+  tag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>',
+  phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
+  info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>',
+  spark:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z"/></svg>',
+  refresh:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>'
+};
+
+const it=(id,n,p,mrp,dur,pts,tag)=>({id,n,p,mrp,dur,pts,tag});
+const SV = [
+ {id:'cockroach',name:'Cockroach Control',short:'Cockroach',icon:'roach',c:'#A3542A',rating:4.8,reviews:'2.1k',warranty:'3-month warranty',time:'1–2 hrs',
+  blurb:'Odourless gel bait plus targeted spray for kitchens, bathrooms and drains. You do not need to empty the kitchen.',
+  sections:[
+   {t:'Gel treatment',items:[it('ck1','Kitchen only (gel)',899,1099,'45 mins',['Odourless gel in cabinets, sink and appliances','No need to empty the kitchen','3-month warranty'],'Most booked')]},
+   {t:'Full home (gel + spray)',items:[
+     it('ck2','1 BHK full home',1099,1399,'1 hr',['Kitchen, bathroom, drains and bedroom','Gel + low-odour spray','3-month warranty']),
+     it('ck3','2 BHK full home',1299,1599,'1.5 hrs',['All rooms, bathrooms and balcony','Gel + low-odour spray','3-month warranty'],'Best value'),
+     it('ck4','3 BHK full home',1699,2099,'2 hrs',['All rooms, bathrooms and balcony','Gel + low-odour spray','3-month warranty']),
+     it('ck5','Independent house / villa',2299,2799,'2.5 hrs',['Indoor rooms + outdoor perimeter','Gel + spray + drain treatment','3-month warranty'])]},
+   {t:'Add-ons',items:[it('ck6','Drain & chamber treatment',299,399,'20 mins',['Sumps, drains and inspection chambers','Stops roaches coming in from outside'])]}]},
+ {id:'termite',name:'Termite Control',short:'Termite',icon:'termite',c:'#B8822F',rating:4.8,reviews:'1.3k',warranty:'Up to 5-year warranty',time:'3–4 hrs',
+  blurb:'Drill-and-inject anti-termite treatment that reaches the colony in the walls and soil, not only what you can see.',
+  sections:[
+   {t:'Anti-termite treatment',items:[
+     it('tm1','1 BHK anti-termite',1999,2499,'2.5 hrs',['Drilling along skirting and floor joints','Termiticide injection + wood spray','5-year warranty']),
+     it('tm2','2 BHK anti-termite',2499,2999,'3 hrs',['Drilling along skirting and floor joints','Termiticide injection + wood spray','5-year warranty'],'Most booked'),
+     it('tm3','3 BHK anti-termite',3299,3999,'4 hrs',['Drilling along skirting and floor joints','Termiticide injection + wood spray','5-year warranty']),
+     it('tm4','Independent house / villa',4499,5299,'5 hrs',['Full ground-floor perimeter drilling','Wood, door frames and furniture spray','5-year warranty'])]},
+   {t:'New construction',items:[it('tm5','Pre-construction soil treatment',3999,null,'Site visit',['Soil treatment before the foundation','Per 1,000 sq ft of plinth area','Treatment certificate'],'For builders')]},
+   {t:'Add-ons',items:[it('tm6','Wood borer treatment',1799,2199,'1.5 hrs',['Injection into furniture and doors','Polish-safe','1-year warranty'])]}]},
+ {id:'bedbug',name:'Bed Bug Control',short:'Bed bug',icon:'bedbug',c:'#B23E37',rating:4.7,reviews:'860',warranty:'3-month warranty',time:'1.5–3 hrs',
+  blurb:'Two-visit treatment for mattresses, cots, sofas and seams. The second visit catches eggs that hatch after the first.',
+  sections:[
+   {t:'Bed bug treatment',items:[
+     it('bb1','1 room',1299,1599,'1.5 hrs',['Mattress, cot frame and seams','Follow-up spray after 15 days','3-month warranty']),
+     it('bb2','2 rooms',1999,2399,'2 hrs',['Mattress, cot frame and seams','Follow-up spray after 15 days','3-month warranty'],'Most booked'),
+     it('bb3','3 rooms',2599,3099,'3 hrs',['All bedrooms + hall sofa','Follow-up spray after 15 days','3-month warranty'])]},
+   {t:'Add-ons',items:[it('bb4','Sofa & cushion treatment',399,499,'30 mins',['Up to 5 seats','Fabric-safe spray'])]}]},
+ {id:'mosquito',name:'Mosquito Control',short:'Mosquito',icon:'mosquito',c:'#2F6C8F',rating:4.6,reviews:'540',warranty:'15-day warranty',time:'1 hr',isNew:true,
+  blurb:'Fogging, residual spray and larvicide at breeding spots such as sumps, plant pots and drains. Useful in the monsoon months.',
+  sections:[
+   {t:'For homes',items:[
+     it('mq1','Apartment indoor + balcony',899,1099,'45 mins',['Indoor residual spray','Larvicide in drains and pots','15-day warranty']),
+     it('mq2','Independent house + garden',1499,1799,'1 hr',['Indoor spray + outdoor fogging','Larvicide in sumps and drains','15-day warranty'],'Most booked')]},
+   {t:'Plans',items:[it('mq3','3-month mosquito plan',2499,2999,'3 visits',['One visit every month','Indoor + outdoor treatment','Priority slots'],'Save more')]},
+   {t:'Communities',items:[it('mq4','Apartment complex fogging',4999,null,'Per visit',['Common areas, parking and gardens','Evening fogging slots','Visit report for the association'])]}]},
+ {id:'rodent',name:'Rodent Control',short:'Rats',icon:'rodent',c:'#6A6E75',rating:4.6,reviews:'610',warranty:'1-month warranty',time:'1 hr',
+  blurb:'Bait stations, glue traps and entry-point advice for homes, shops and godowns, with a follow-up visit.',
+  sections:[
+   {t:'Rodent control',items:[
+     it('rd1','Home rodent control',1199,1499,'1 hr',['Tamper-proof bait stations','Glue traps at runways','Follow-up visit included'],'Most booked'),
+     it('rd2','Shop / godown',2499,2999,'1.5 hrs',['Bait stations around the perimeter','Monthly check option','Follow-up visit included'])]},
+   {t:'Add-ons',items:[it('rd3','Rat-proof mesh for drains & vents',799,999,'45 mins',['Steel mesh on up to 6 openings','Stops re-entry'])]}]},
+ {id:'disinfection',name:'Disinfection & Sanitisation',short:'Sanitise',icon:'spray',c:'#1E8467',rating:4.7,reviews:'720',warranty:'Certificate',time:'1–2 hrs',
+  blurb:'Fogging with a hospital-grade disinfectant for homes, offices, clinics and shops. Safe to re-enter in about an hour.',
+  sections:[
+   {t:'Homes',items:[
+     it('ds1','1 BHK sanitisation',1299,1599,'45 mins',['All rooms and surfaces','Re-enter in about 1 hour','Service certificate']),
+     it('ds2','2 BHK sanitisation',1699,1999,'1 hr',['All rooms and surfaces','Re-enter in about 1 hour','Service certificate'],'Most booked'),
+     it('ds3','3 BHK sanitisation',2199,2599,'1.5 hrs',['All rooms and surfaces','Re-enter in about 1 hour','Service certificate'])]},
+   {t:'Offices & shops',items:[it('ds4','Up to 1,000 sq ft',2999,3499,'1.5 hrs',['After-hours slots available','Desks, counters and washrooms','Service certificate'])]}]},
+ {id:'general',name:'General Pest Control',short:'Ants & more',icon:'ant',c:'#6B4A2F',rating:4.7,reviews:'1.1k',warranty:'3-month warranty',time:'1–2 hrs',
+  blurb:'One visit for ants, spiders, silverfish and lizards around the home, indoors and along the outside walls.',
+  sections:[
+   {t:'Single pest',items:[
+     it('gp1','Ants, spiders & silverfish',799,999,'1 hr',['Indoor gel and spray','Perimeter spray outside','3-month warranty']),
+     it('gp2','Lizard repellent treatment',699,899,'45 mins',['Repellent spray at entry points','Kitchen and hall','1-month warranty'])]},
+   {t:'Combo',items:[it('gp3','Home combo: cockroach + ants + general',1099,1399,'2 hrs',['Covers the common household pests','Gel + spray, low odour','3-month warranty'],'Best value')]}]},
+ {id:'amc',name:'Annual Protection Plans',short:'AMC plans',icon:'shield',c:'#C27806',rating:4.9,reviews:'380',warranty:'12-month cover',time:'Year round',
+  blurb:'Scheduled visits through the year with renewal reminders, priority slots and free extra visits if pests come back.',
+  sections:[
+   {t:'For homes',items:[
+     it('am1','Home quarterly plan',3499,4299,'4 visits / year',['Cockroach, ants and general pests','A visit every 3 months','Free extra visits if pests return'],'Most booked'),
+     it('am2','Termite + general yearly plan',5999,6999,'5 visits / year',['Termite check + general pest visits','Priority slots','Renewal reminders'])]},
+   {t:'For businesses',items:[it('am3','Restaurant / office monthly plan',14999,null,'12 visits / year',['Audit-ready service reports','Night slots for restaurants','Dedicated account manager'],'FSSAI ready')]}]}
+];
+const PK={}; SV.forEach(s=>s.sections.forEach(sec=>sec.items.forEach(x=>{x.sid=s.id;PK[x.id]=x})));
+const svc=id=>SV.find(s=>s.id===id);
+const minPrice=s=>Math.min(...s.sections.flatMap(x=>x.items.map(i=>i.p)));
+const AREAS=['Gandhipuram','RS Puram','Peelamedu','Saibaba Colony','Race Course','Singanallur','Saravanampatti','Vadavalli','Ganapathy','Ramanathapuram','Kuniyamuthur','Thudiyalur','Ukkadam','Kovaipudur'];
+const COUPONS=[{code:'YUVAS15',pct:15,cap:300,text:'15% off your first booking, up to ₹300'},{code:'MONSOON10',pct:10,cap:500,text:'10% off mosquito and cockroach services, up to ₹500',only:['mosquito','cockroach']}];
+const TIMES=['08:00 – 10:00','10:00 – 12:00','12:00 – 14:00','14:00 – 16:00','16:00 – 18:00','18:00 – 20:00'];
+const STEPS=[['Booking confirmed','We have your request'],['Technician assigned','Murugan S. will do your service'],['On the way','Arriving within your slot'],['Service in progress','Treatment has started'],['Completed','Warranty card sent to you']];
+const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+/* ================= state ================= */
+function freshState(){
+  const d=new Date(); d.setDate(d.getDate()-12);
+  return {cart:{},coupon:null,pay:'after',slot:null,
+    addr:{label:'Home',line:'12, Cross Cut Road',area:'Gandhipuram',pin:'641012'},
+    bookings:[{id:'YP-24817',items:{ck3:1},total:1299,date:d.toISOString(),time:'10:00 – 12:00',step:4,otp:'5306',rated:5,sample:true,addr:'12, Cross Cut Road, Gandhipuram'}],
+    stack:[],tab:'home'};
+}
+let S=freshState();
+const cartCount=()=>Object.values(S.cart).reduce((a,b)=>a+b,0);
+const cartTotal=()=>Object.entries(S.cart).reduce((a,[k,q])=>a+PK[k].p*q,0);
+function discount(){
+  if(!S.coupon) return 0; const c=COUPONS.find(x=>x.code===S.coupon); if(!c) return 0;
+  const base=Object.entries(S.cart).filter(([k])=>!c.only||c.only.includes(PK[k].sid)).reduce((a,[k,q])=>a+PK[k].p*q,0);
+  return Math.min(c.cap,Math.round(base*c.pct/100));
+}
+
+/* ================= helpers ================= */
+const $=s=>document.querySelector(s);
+const stage=$('#stage'), phone=$('#phone');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const tile=(s,cls='')=>`<div class="${cls}" style="background:color-mix(in srgb, ${s.c} 14%, var(--surface))">${IC[s.icon](s.c)}</div>`;
+const stars=r=>`<span class="rate"><span class="star">${svgI.star}</span><b style="color:var(--ink)">${r}</b></span>`;
+const priceHTML=x=>`<span class="price num">${inr(x.p)}${x.mrp?`<s>${inr(x.mrp)}</s>`:''}</span>`;
+const addc=id=>`<div class="addc" data-pkg="${id}"></div>`;
+function topbar(title,opts={}){return `<div class="topbar ${opts.float?'float':''}"><button class="iconbtn" data-act="back" aria-label="Back">${svgI.back}</button><h2>${esc(title)}</h2>${opts.right||''}</div>`}
+
+let toastT;
+function toast(msg){const t=$('#toast');t.innerHTML=svgI.spark+`<span>${msg}</span>`;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2400)}
+
+function openSheet(html,after){const sh=$('#sheet');sh.innerHTML='<div class="grab"></div>'+html;sh.scrollTop=0;$('#scrim').classList.add('on');sh.classList.add('on');after&&after(sh)}
+function closeSheet(){$('#sheet').classList.remove('on');$('#scrim').classList.remove('on')}
+
+function countTo(el,to){
+  const from=+(el.dataset.v||0); el.dataset.v=to;
+  if(reduce||from===to){el.textContent=inr(to);return}
+  const t0=performance.now(),d=420;
+  const f=t=>{const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);el.textContent=inr(from+(to-from)*e);if(k<1)requestAnimationFrame(f)};
+  requestAnimationFrame(f);
+}
+
+/* ================= add / cart controls ================= */
+function syncAdds(animId){
+  document.querySelectorAll('.addc').forEach(el=>{
+    const id=el.dataset.pkg,q=S.cart[id]||0,was=el.dataset.q|0;
+    if(String(q)===el.dataset.q) return;
+    el.dataset.q=q;
+    el.innerHTML=q?`<div class="step ${(was===0&&id===animId)?'morph':''}"><button data-act="dec" data-id="${id}" aria-label="Remove one">−</button><span class="q num ${id===animId&&was?'roll':''}">${q}</span><button data-act="inc" data-id="${id}" aria-label="Add one more">+</button></div>`
+                :`<button class="add ${was&&id===animId?'morph':''}" data-act="inc" data-id="${id}">Add</button>`;
+  });
+  updateChrome();
+}
+function fly(from){
+  if(reduce||!from) return;
+  const bar=$('#cartbar'); const a=from.getBoundingClientRect(), b=bar.querySelector('.bag').getBoundingClientRect();
+  const dot=document.createElement('div'); dot.className='flyer'; document.body.appendChild(dot);
+  const x0=a.left+a.width/2-7,y0=a.top+a.height/2-7,x1=b.left+b.width/2-7,y1=b.top+b.height/2-7;
+  const mx=(x0+x1)/2, my=Math.min(y0,y1)-90;
+  dot.animate([{transform:`translate(${x0}px,${y0}px) scale(1)`},{transform:`translate(${mx}px,${my}px) scale(1.3)`,offset:.45},{transform:`translate(${x1}px,${y1}px) scale(.4)`,opacity:.6}],{duration:620,easing:'cubic-bezier(.4,0,.2,1)'}).onfinish=()=>{dot.remove();bar.classList.remove('pulse');void bar.offsetWidth;bar.classList.add('pulse')};
+}
+function changeQty(id,delta,btn){
+  const q=(S.cart[id]||0)+delta;
+  if(q<=0) delete S.cart[id]; else S.cart[id]=Math.min(q,9);
+  if(q>9){toast('You can add up to 9 of one package');}
+  syncAdds(id);
+  if(delta>0){ fly(btn); bumpBadges(); }
+  if(topv().v==='cart') renderCartBody();
+}
+function bumpBadges(){document.querySelectorAll('.badge').forEach(b=>{b.textContent=cartCount();b.hidden=!cartCount();b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')})}
+
+/* ================= navigation ================= */
+const topv=()=>S.stack[S.stack.length-1];
+const TABS=[['home','Home',svgI.home],['services','Services',svgI.grid],['bookings','Bookings',svgI.cal],['account','Account',svgI.user]];
+function renderNav(){
+  const active=S.bookings.some(b=>b.step<4);
+  $('#nav').innerHTML=TABS.map(([v,l,i])=>`<button class="${S.tab===v?'on':''}" data-act="tab" data-v="${v}" aria-label="${l}"><span class="ib">${i}</span>${l}${v==='bookings'&&active?'<i class="dot"></i>':''}</button>`).join('');
+}
+function updateChrome(){
+  const t=topv(); const root=S.stack.length===1;
+  $('#nav').classList.toggle('hide',!root);
+  const showBar=cartCount()>0 && ['home','services','service','search'].includes(t.v);
+  const bar=$('#cartbar'); bar.classList.toggle('on',showBar); bar.classList.toggle('low',!root);
+  $('#cbCount').textContent=cartCount()+(cartCount()===1?' item':' items')+(S.coupon?' · coupon applied':'');
+  countTo($('#cbTotal'),cartTotal());
+  document.querySelectorAll('.badge').forEach(b=>{b.textContent=cartCount();b.hidden=!cartCount()});
+}
+function mount(view,mode){
+  const el=document.createElement('section'); el.className='screen'; el.dataset.v=view.v;
+  el.innerHTML=VIEWS[view.v](view);
+  view.el=el; stage.appendChild(el);
+  const prev=S.stack.length>1?S.stack[S.stack.length-2].el:null;
+  if(!reduce){
+    if(mode==='push'){
+      el.animate([{transform:'translateX(100%)'},{transform:'none'}],{duration:380,easing:'cubic-bezier(.2,.85,.25,1)'});
+      prev&&prev.animate([{transform:'none',filter:'brightness(1)'},{transform:'translateX(-22%)',filter:'brightness(.92)'}],{duration:380,easing:'cubic-bezier(.2,.85,.25,1)',fill:'forwards'});
+    } else if(mode==='tab'){
+      el.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:300,easing:'ease-out'});
+    }
+  }
+  if(prev){prev.classList.add('under');setTimeout(()=>{if(prev.isConnected&&topv().el!==prev)prev.style.visibility='hidden'},400)}
+  syncAdds(); updateChrome(); AFTER[view.v]&&AFTER[view.v](el,view);
+}
+function go(v,p={}){if(topv()&&topv().v===v&&v==='cart')return;S.stack.push({v,...p});mount(topv(),'push')}
+function back(){
+  if(S.stack.length<=1) return;
+  const cur=S.stack.pop(); const prev=topv();
+  prev.el.style.visibility=''; prev.el.classList.remove('under');
+  prev.el.getAnimations().forEach(a=>a.cancel());
+  if(VIEWS_REFRESH[prev.v]) VIEWS_REFRESH[prev.v](prev);
+  if(!reduce){
+    prev.el.animate([{transform:'translateX(-22%)',filter:'brightness(.92)'},{transform:'none',filter:'brightness(1)'}],{duration:340,easing:'cubic-bezier(.2,.85,.25,1)'});
+    const a=cur.el.animate([{transform:'none'},{transform:'translateX(100%)'}],{duration:340,easing:'cubic-bezier(.2,.85,.25,1)'});
+    a.onfinish=()=>cur.el.remove();
+  } else cur.el.remove();
+  syncAdds(); updateChrome();
+}
+function tab(v){
+  if(S.tab===v&&S.stack.length===1){topv().el.scrollTo({top:0,behavior:'smooth'});return}
+  S.tab=v; S.stack.forEach(x=>x.el&&x.el.remove()); S.stack=[{v}]; renderNav(); mount(topv(),'tab');
+}
+
+/* ================= views ================= */
+const VIEWS={}, AFTER={}, VIEWS_REFRESH={};
+
+VIEWS.home=()=>{
+  const most=['ck3','tm2','bb2','gp3','mq2','ds2'].map(id=>PK[id]);
+  return `
+  <div class="hero">
+    <div class="rowtop">
+      <button class="locbtn" data-act="loc">${svgI.pin}<span style="min-width:0"><b>${esc(S.addr.label)} · ${esc(S.addr.area)} ▾</b><span>${esc(S.addr.line)}, Coimbatore ${esc(S.addr.pin)}</span></span></button>
+      <button class="iconbtn cartic" data-act="go" data-v="cart" aria-label="Cart">${svgI.bag}<span class="badge" hidden>0</span></button>
+    </div>
+    <div class="bugs">${IC.roach('currentColor')}</div>
+    <p class="hello">Vanakkam! Pest control for Coimbatore homes</p>
+    <h1>What's <em>bugging</em> you today?</h1>
+    <button class="search" data-act="go" data-v="search">${svgI.search}<span class="rot" id="rot"><span>Search for "termite treatment"</span></span></button>
+  </div>
+  <div class="sec pad"><div class="cats popkids">${SV.map(s=>`<button class="cat" data-act="go" data-v="service" data-id="${s.id}">${tile(s,'tile').replace('class="tile"','class="tile"')}${s.isNew?'':''}${s.short}</button>`).join('')}</div></div>
+  <div class="sec">
+    <div class="banners" id="banners">
+      <button class="banner b1" data-act="go" data-v="service" data-id="cockroach"><div><small>First booking</small><h3>15% off with code YUVAS15</h3></div><span class="pill">Book cockroach control</span><svg class="art" viewBox="0 0 64 64">${IC.roach('#2A1E02').replace(/<\/?svg[^>]*>/g,'')}</svg></button>
+      <button class="banner b2" data-act="go" data-v="service" data-id="mosquito"><div><small>Monsoon drive</small><h3>Mosquito fogging for homes and apartments</h3></div><span class="pill">See packages</span><svg class="art" viewBox="0 0 64 64">${IC.mosquito('#ffffff').replace(/<\/?svg[^>]*>/g,'')}</svg></button>
+      <button class="banner b3" data-act="inspect"><div><small>Not sure?</small><h3>Free termite inspection at your home</h3></div><span class="pill">Book free visit</span><svg class="art" viewBox="0 0 64 64">${IC.termite('#F3D29B').replace(/<\/?svg[^>]*>/g,'')}</svg></button>
+    </div>
+    <div class="dots" id="bdots"><i class="on"></i><i></i><i></i></div>
+  </div>
+  <div class="sec"><div class="sechead pad"><h2>Most booked in Coimbatore</h2><button class="link" data-act="tab" data-v="services">See all</button></div>
+    <div class="hscroll stagger">${most.map(x=>{const s=svc(x.sid);return `<div class="mini"><button class="art" style="background:color-mix(in srgb, ${s.c} 14%, var(--surface))" data-act="go" data-v="service" data-id="${s.id}" aria-label="${esc(s.name)}">${IC[s.icon](s.c)}${x.mrp?`<span class="off">${Math.round((1-x.p/x.mrp)*100)}% off</span>`:''}</button><div class="body"><b>${esc(x.n)}</b><span class="sub">${esc(s.name)}</span>${stars(s.rating)}<div class="foot">${priceHTML(x).replace(/<s>.*<\/s>/,'')}${addc(x.id)}</div></div></div>`}).join('')}</div></div>
+  <div class="sec pad"><button class="inspect" data-act="inspect">${IC.lens('currentColor')}<span><b>Book a free inspection</b><span>Not sure which pest it is? A YUVAS expert visits, identifies it and gives you a quote.</span></span></button></div>
+  <div class="sec pad"><div class="sechead"><h2>Why YUVAS</h2></div><div class="trust stagger">
+    <div>${svgI.shield}<span><b>Verified technicians</b><span>Trained, background-checked staff</span></span></div>
+    <div>${svgI.leaf}<span><b>Approved chemicals</b><span>Low-odour, safe for kids and pets once dry</span></span></div>
+    <div>${svgI.check}<span><b>Written warranty</b><span>Free re-service if pests return</span></span></div>
+    <div>${svgI.cash}<span><b>Pay after service</b><span>Cash, UPI or card</span></span></div></div></div>
+  <div class="sec pad"><div class="sechead"><h2>We serve across Coimbatore</h2></div><div class="areas">${AREAS.map(a=>`<span>${a}</span>`).join('')}</div></div>
+  <p class="note">Prototype for <b>YUVAS Pest Control Services</b>. Prices are samples, not YUVAS rates.</p>`;
+};
+AFTER.home=(el)=>{
+  const words=['"termite treatment"','"cockroach gel"','"bed bugs"','"mosquito fogging"','"rat control"'];
+  let i=0; const rot=el.querySelector('#rot');
+  const ti=setInterval(()=>{
+    if(!el.isConnected){clearInterval(ti);return}
+    i=(i+1)%words.length; const old=rot.firstElementChild; const n=document.createElement('span'); n.className='in'; n.textContent='Search for '+words[i]; rot.appendChild(n);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{n.className='';old.classList.add('out')})); setTimeout(()=>old.remove(),500);
+  },2600);
+  const bn=el.querySelector('#banners'), dots=[...el.querySelectorAll('#bdots i')]; let bi=0, user=false;
+  bn.addEventListener('scroll',()=>{const w=bn.firstElementChild.offsetWidth+12;const k=Math.round(bn.scrollLeft/w);dots.forEach((d,j)=>d.classList.toggle('on',j===k));bi=k},{passive:true});
+  bn.addEventListener('pointerdown',()=>user=true);
+  const tb=setInterval(()=>{if(!el.isConnected){clearInterval(tb);return} if(user||el.classList.contains('under'))return; bi=(bi+1)%3; const w=bn.firstElementChild.offsetWidth+12; bn.scrollTo({left:bi*w,behavior:reduce?'auto':'smooth'})},3800);
+};
+
+VIEWS.services=()=>`
+  <div class="topbar"><h2 style="font-size:22px">All services</h2><button class="iconbtn" data-act="go" data-v="search" aria-label="Search">${svgI.search}</button></div>
+  <div class="pad stagger" style="padding-top:6px">${SV.map(s=>`<button class="rowcard" data-act="go" data-v="service" data-id="${s.id}">${tile(s,'thumb')}<span class="tx"><b>${s.name}</b><span class="sub">${stars(s.rating)}</span><span class="sub">From <b style="display:inline;font-size:12.5px">${inr(minPrice(s))}</b> <span class="sample">Sample</span> · ${s.warranty}</span></span>${svgI.chev}</button>`).join('')}</div>
+  <p class="note">Need something not listed, like a warehouse or hotel? Use the free inspection and we will quote.</p>`;
+
+VIEWS.service=(v)=>{
+  const s=svc(v.id);
+  return `${topbar(s.name,{float:true,right:`<button class="iconbtn" data-act="go" data-v="search" aria-label="Search">${svgI.search}</button>`})}
+  <div class="shero" style="background:radial-gradient(80% 90% at 50% 40%, color-mix(in srgb, ${s.c} 28%, var(--bg)), color-mix(in srgb, ${s.c} 10%, var(--bg)));color:${s.c}">
+    ${[260,190,130].map((d,i)=>`<span class="ring" style="width:${d}px;height:${d}px;animation:ringgrow .7s ${.1+i*.08}s cubic-bezier(.2,.8,.2,1) both"></span>`).join('')}
+    <svg class="big" viewBox="0 0 64 64">${IC[s.icon](s.c).replace(/<\/?svg[^>]*>/g,'')}</svg>
+  </div>
+  <div class="sinfo stagger"><h1>${s.name}</h1>
+    <div class="meta"><span class="chip"><span class="star">${svgI.star}</span>${s.rating} (${s.reviews} reviews)</span><span class="chip">${svgI.clock}${s.time}</span><span class="chip">${svgI.shield}${s.warranty}</span></div>
+    <p style="color:var(--mut);line-height:1.55;margin:12px 0 0">${s.blurb}</p></div>
+  <div class="promise"><div>${svgI.shield}Verified technician</div><div>${svgI.leaf}Low-odour chemicals</div><div>${svgI.cash}Pay after service</div><div>${svgI.check}Free re-service</div></div>
+  <div class="pills" id="pills">${s.sections.map((sec,i)=>`<button data-act="jump" data-i="${i}" class="${i?'':'on'}">${sec.t}</button>`).join('')}<button data-act="jump" data-i="how">How it works</button></div>
+  <div id="pkgwrap"><div class="group">${[0,1].map(()=>`<div class="pkg"><div class="info"><div class="skel" style="height:16px;width:60%;margin-bottom:10px"></div><div class="skel" style="height:12px;width:40%;margin-bottom:14px"></div><div class="skel" style="height:12px;width:80%"></div></div><div class="skel" style="width:82px;height:72px"></div></div>`).join('')}</div></div>
+  <div class="group" data-sec="how"><h3>How it works</h3><div class="how">
+    <div><i>1</i><span><b>Book a slot</b><span>Pick a date and a 2-hour window. Pay now or after the service.</span></span></div>
+    <div><i>2</i><span><b>Technician assigned</b><span>You get their name and a 4-digit OTP to share when they arrive.</span></span></div>
+    <div><i>3</i><span><b>Inspection and treatment</b><span>They check the problem areas first, then treat using the package you chose.</span></span></div>
+    <div><i>4</i><span><b>Warranty card</b><span>Your warranty starts the same day. Pests back? Book a free re-service.</span></span></div></div></div>
+  <div class="group"><h3>Questions people ask</h3><div class="faq">
+    <details><summary>Do I need to leave the house?</summary><p>No. Keep children and pets out of the treated rooms for 2 to 3 hours. For termite drilling, we suggest staying out of the room being drilled.</p></details>
+    <details><summary>Is the treatment safe for children and pets?</summary><p>We use government-approved, low-odour products. Once the surfaces are dry, the rooms are safe to use.</p></details>
+    <details><summary>What if pests come back?</summary><p>If you see pests in treated areas during the warranty period, book a re-service from your booking and we come back free of charge.</p></details>
+    <details><summary>Are these the final prices?</summary><p>This is a prototype. All prices shown are samples until YUVAS confirms its rate card.</p></details></div></div>`;
+};
+function pkgHTML(s,x){return `<div class="pkg"><div class="info">${x.tag?`<span class="tag">${x.tag}</span>`:''}<h4>${esc(x.n)}</h4><span class="rate"><span class="star">${svgI.star}</span>${s.rating} · ${x.dur}</span><div class="pr">${priceHTML(x)}<span class="sample">Sample</span></div><ul>${x.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul></div><div class="side">${tile(s,'thumb')}${addc(x.id)}</div></div>`}
+AFTER.service=(el,v)=>{
+  const s=svc(v.id); const tb=el.querySelector('.topbar');
+  setTimeout(()=>{ if(!el.isConnected) return;
+    el.querySelector('#pkgwrap').innerHTML=s.sections.map((sec,i)=>`<div class="group" data-sec="${i}"><h3>${sec.t}</h3><div class="stagger">${sec.items.map(x=>pkgHTML(s,x)).join('')}</div></div>`).join('');
+    syncAdds();
+  }, reduce?0:420);
+  const pills=el.querySelector('#pills');
+  el.addEventListener('scroll',()=>{
+    tb.classList.toggle('solid',el.scrollTop>150);
+    const groups=[...el.querySelectorAll('[data-sec]')]; let cur=groups[0]&&groups[0].dataset.sec;
+    groups.forEach(g=>{if(g.offsetTop-130<=el.scrollTop) cur=g.dataset.sec});
+    pills.querySelectorAll('button').forEach(b=>{const on=b.dataset.i===String(cur); if(on&&!b.classList.contains('on')){b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})} b.classList.toggle('on',on)});
+  },{passive:true});
+};
+
+VIEWS.search=()=>`<div class="topbar"><button class="iconbtn" data-act="back" aria-label="Back">${svgI.back}</button><label class="sfield">${svgI.search}<input id="q" type="search" placeholder="Search pests or services" autocomplete="off" aria-label="Search"></label></div>
+  <div class="pad" id="results"></div>`;
+function searchResults(q){
+  q=q.trim().toLowerCase();
+  if(!q) return `<p class="lbl" style="margin-top:8px">Popular searches</p><div class="sugg">${['Cockroach','Termite','Bed bugs','Mosquito','Rats','Sanitisation','Annual plan','Villa'].map(w=>`<button data-act="sugg" data-w="${w}">${w}</button>`).join('')}</div>
+    <p class="lbl" style="margin-top:22px">Browse</p>${SV.slice(0,4).map(s=>`<button class="rowcard" data-act="go" data-v="service" data-id="${s.id}">${tile(s,'thumb')}<span class="tx"><b>${s.name}</b><span class="sub">From ${inr(minPrice(s))}</span></span>${svgI.chev}</button>`).join('')}`;
+  const alias={rat:'rodent',rats:'rodent',mice:'rodent',bug:'bedbug',bugs:'bedbug',ant:'general',ants:'general',lizard:'general',dengue:'mosquito',fogging:'mosquito',covid:'disinfection',sanit:'disinfection',amc:'amc',annual:'amc',white:'termite',ant_:'',kerapoochi:'cockroach',karappan:'cockroach',karaiyaan:'termite'};
+  const hits=Object.values(PK).filter(x=>{const s=svc(x.sid);const hay=(x.n+' '+s.name+' '+s.short+' '+x.pts.join(' ')).toLowerCase();return hay.includes(q)||q.split(/\s+/).some(w=>w.length>2&&(hay.includes(w)||(alias[w]&&alias[w]===s.id)||Object.keys(alias).some(k=>k.length>2&&w.startsWith(k)&&alias[k]===s.id)))});
+  if(!hits.length) return `<div class="empty">${IC.lens('var(--line)')}<h2>No match for "${esc(q)}"</h2><p>Book a free inspection and our expert will identify the pest.</p><button class="cta" data-act="inspect">Book free inspection</button></div>`;
+  return `<p class="lbl" style="margin-top:8px">${hits.length} result${hits.length>1?'s':''}</p><div class="stagger">`+hits.map(x=>{const s=svc(x.sid);return `<div class="res">${tile(s,'thumb')}<button class="tx" style="text-align:left" data-act="go" data-v="service" data-id="${s.id}"><b>${esc(x.n)}</b><span class="sub">${s.name} · ${inr(x.p)} <span class="sample">Sample</span></span></button>${addc(x.id)}</div>`}).join('')+'</div>';
+}
+AFTER.search=(el)=>{const q=el.querySelector('#q'),r=el.querySelector('#results');const run=()=>{r.innerHTML=searchResults(q.value);syncAdds()};q.addEventListener('input',run);run();setTimeout(()=>q.focus({preventScroll:true}),reduce?0:380)};
+
+VIEWS.cart=()=>`${topbar('Your cart')}<div id="cartbody"></div>`;
+AFTER.cart=()=>renderCartBody();
+function slotText(){if(!S.slot)return null;const d=new Date();d.setDate(d.getDate()+S.slot.d);return (S.slot.d===0?'Today':S.slot.d===1?'Tomorrow':d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'}))+', '+S.slot.t}
+function renderCartBody(){
+  const el=topv().el.querySelector('#cartbody'); if(!el) return;
+  const ids=Object.keys(S.cart);
+  const dock=topv().el.querySelector('.dock'); dock&&dock.remove();
+  if(!ids.length){el.innerHTML=`<div class="empty">${IC.roach('var(--line)')}<h2>Your cart is empty</h2><p>Add a pest control package to get started.</p><button class="cta" data-act="tab" data-v="services" style="max-width:240px;margin:auto">Browse services</button></div>`;return}
+  const sub=cartTotal(), dis=discount(), tot=sub-dis;
+  const suggest=['ck6','bb4','rd3','gp2','tm6'].filter(id=>!S.cart[id]).slice(0,4).map(id=>PK[id]);
+  const cc=COUPONS.find(c=>c.code===S.coupon);
+  el.innerHTML=`<div class="pad stagger vgrid">
+    <div class="card">${ids.map(id=>{const x=PK[id],s=svc(x.sid);return `<div class="citem"><div class="tx"><b>${esc(x.n)}</b><span class="sub">${s.name} · ${x.dur}</span></div>${addc(id)}<span class="amt num">${inr(x.p*S.cart[id])}</span></div>`}).join('')}</div>
+    ${suggest.length?`<div><p class="lbl" style="margin-top:4px">Frequently added together</p><div class="hscroll" style="padding:2px 0 6px;margin:0 -16px;padding-left:16px">${suggest.map(x=>{const s=svc(x.sid);return `<div class="mini" style="flex-basis:150px"><div class="art" style="height:70px;background:color-mix(in srgb, ${s.c} 14%, var(--surface))">${IC[s.icon](s.c)}</div><div class="body"><b style="font-size:12.5px">${esc(x.n)}</b><div class="foot"><span class="price num" style="font-size:13px">${inr(x.p)}</span>${addc(x.id)}</div></div></div>`}).join('')}</div></div>`:''}
+    <div class="card"><button class="couponrow" data-act="coupons">${svgI.tag}<span class="tx">${cc?`<b>${cc.code} applied</b><span>You save ${inr(dis)} on this booking</span>`:`<b>Apply a coupon</b><span>${COUPONS.length} offers available</span>`}</span>${cc?`<span class="link" data-act="rmcoupon">Remove</span>`:svgI.chev}</button></div>
+    <div class="card"><div class="kv">${svgI.pin}<span class="tx"><b>${esc(S.addr.label)}</b><span>${esc(S.addr.line)}, ${esc(S.addr.area)}, Coimbatore ${esc(S.addr.pin)}</span></span><button class="link" data-act="addr">Change</button></div>
+      <div style="height:1px;background:var(--line);margin:14px 0"></div>
+      <div class="kv">${svgI.clock}<span class="tx"><b>${slotText()?'Slot':'Pick a slot'}</b><span>${slotText()||'Choose a date and 2-hour window'}</span></span><button class="link" data-act="slot">${S.slot?'Change':'Select'}</button></div></div>
+    <div class="card"><p class="lbl" style="margin-top:0">Payment</p>
+      ${[['after','Pay after service','Cash or UPI to the technician'],['upi','UPI now','GPay, PhonePe, Paytm (simulated)'],['card','Card / net banking','Simulated, no money moves']].map(([k,b,s])=>`<button class="opt ${S.pay===k?'on':''}" data-act="pay" data-k="${k}"><span class="radio"></span><span><b>${b}</b><span>${s}</span></span></button>`).join('')}</div>
+    <div class="card"><p class="lbl" style="margin-top:0">Bill</p>
+      <div class="billrow"><span>Item total</span><span class="num">${inr(sub)}</span></div>
+      ${dis?`<div class="billrow disc"><span>Coupon ${cc.code}</span><span class="num">−${inr(dis)}</span></div>`:''}
+      <div class="billrow"><span>Visit charge</span><span style="color:var(--good);font-weight:700">Free</span></div>
+      <div class="billrow tot"><span>To pay</span><span class="num">${inr(tot)}</span></div>
+      <p style="font-size:11.5px;color:var(--mut);margin:8px 0 0">Sample prices, GST included. Final price may change after inspection if the area is larger than booked.</p></div>
+    <p class="note" style="margin:0 0 10px">Free cancellation up to 2 hours before your slot.</p>
+  </div>`;
+  const d=document.createElement('div'); d.className='dock';
+  d.innerHTML=`<div class="tx"><b class="num">${inr(tot)}</b><span>${cartCount()} item${cartCount()>1?'s':''}${dis?' · saved '+inr(dis):''}</span></div><button class="cta" data-act="${S.slot?'confirm':'slot'}">${S.slot?'Confirm booking':'Select slot'}</button>`;
+  topv().el.appendChild(d);
+  syncAdds();
+}
+
+VIEWS.success=(v)=>{const b=S.bookings.find(x=>x.id===v.id);return `<div class="success">
+  <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
+  <h1>Booking confirmed</h1><p>${esc(b.when)} · ID <b class="num">${b.id}</b></p>
+  <div class="card stagger" style="width:100%;text-align:left;display:grid;gap:12px">
+    <div><b style="font-size:13.5px">Share this OTP when the technician arrives</b><div class="otp">${b.otp.split('').map((d,i)=>`<span style="animation-delay:${.6+i*.08}s">${d}</span>`).join('')}</div></div>
+    <div class="kv">${svgI.pin}<span class="tx"><b>${esc(S.addr.label)}</b><span>${esc(b.addr)}</span></span></div>
+    <div class="kv">${svgI.cash}<span class="tx"><b>${inr(b.total)} · ${b.pay==='after'?'Pay after service':'Paid (simulated)'}</b><span>${Object.keys(b.items).length} package${Object.keys(b.items).length>1?'s':''}</span></span></div>
+  </div>
+  <div style="display:grid;gap:10px;width:100%;margin-top:18px"><button class="cta" data-act="track" data-id="${b.id}">Track booking</button><button class="cta ghost" data-act="tab" data-v="home">Back to home</button></div></div>`};
+AFTER.success=()=>confetti();
+
+VIEWS.bookings=()=>{
+  const list=[...S.bookings].reverse();
+  return `<div class="topbar"><h2 style="font-size:22px">Bookings</h2></div><div class="pad stagger" style="padding-top:6px">${list.map(b=>{const first=PK[Object.keys(b.items)[0]];const s=svc(first.sid);const more=Object.keys(b.items).length-1;
+    return `<button class="rowcard" data-act="go" data-v="booking" data-id="${b.id}">${tile(s,'thumb')}<span class="tx"><b>${esc(first.n)}${more?` +${more} more`:''}</b><span class="sub">${esc(b.when||new Date(b.date).toLocaleDateString('en-IN',{day:'numeric',month:'short'})+', '+b.time)}</span><span style="display:block;margin-top:6px">${statusPill(b)}${b.sample?' <span class="sample">Example</span>':''}</span></span>${svgI.chev}</button>`}).join('')}</div>`;
+};
+const statusPill=b=>b.step>=4?`<span class="status done">${svgI.check.replace('<svg','<svg width="12" height="12"')}Completed</span>`:`<span class="status"><i class="live"></i>${STEPS[b.step][0]}</span>`;
+
+VIEWS.booking=(v)=>`${topbar('Booking '+v.id)}<div id="bkbody" class="pad"></div>`;
+AFTER.booking=(el,v)=>renderBooking(v.id);
+function renderBooking(id){
+  const t=topv(); if(!(t.v==='booking'&&t.id===id)) return;
+  const b=S.bookings.find(x=>x.id===id); const box=t.el.querySelector('#bkbody');
+  box.innerHTML=`<div class="vgrid">
+   <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px"><b style="font-family:var(--font-d);font-size:17px">${b.step>=4?'Service done':'Live status'}</b>${statusPill(b)}</div>
+    <ol class="tl">${STEPS.map((s,i)=>`<li class="${i<b.step||b.step===4?'done':i===b.step?'cur':'todo'}"><span class="dot2">${i<b.step||b.step===4?svgI.check:''}</span><span><b>${s[0]}</b><span>${s[1]}</span></span></li>`).join('')}</ol>
+    ${b.step<4&&!b.sample?`<p style="font-size:11.5px;color:var(--mut);margin:14px 0 0">Demo: status moves forward on its own every few seconds.</p>`:''}</div>
+   ${b.step>=1?`<div class="card tech"><span class="avatar">MS</span><span style="flex:1"><b style="display:block">Murugan S.</b><span style="font-size:12px;color:var(--mut)">${svgI.star.replace('<svg','<svg width="11" height="11" style="color:var(--sun)"')} 4.9 · 6 years with YUVAS · example technician</span></span><button class="iconbtn" data-act="call" aria-label="Call technician">${svgI.phone}</button></div>`:''}
+   ${b.step<3?`<div class="card"><b style="font-size:13.5px">Start-of-service OTP</b><div class="otp" style="justify-content:flex-start">${b.otp.split('').map(d=>`<span>${d}</span>`).join('')}</div></div>`:''}
+   ${b.step>=4?`<div class="card" style="text-align:center"><b style="font-size:14px">${b.rated?'Thanks for your rating':'How was your service?'}</b><div class="stars" style="margin-top:10px">${[1,2,3,4,5].map(n=>`<button data-act="rate" data-id="${b.id}" data-n="${n}" class="${b.rated>=n?'on':''}" aria-label="${n} stars">${svgI.star}</button>`).join('')}</div>
+     <button class="cta ghost" style="margin-top:14px" data-act="reorder" data-id="${b.id}">${svgI.refresh.replace('<svg','<svg width="18" height="18"')} Book again</button></div>`:''}
+   <div class="card"><p class="lbl" style="margin-top:0">Packages</p>${Object.entries(b.items).map(([k,q])=>`<div class="billrow"><span>${esc(PK[k].n)}${q>1?' × '+q:''}</span><span class="num">${inr(PK[k].p*q)}</span></div>`).join('')}<div class="billrow tot"><span>Total</span><span class="num">${inr(b.total)}</span></div></div>
+   <div class="card"><div class="kv">${svgI.pin}<span class="tx"><b>Address</b><span>${esc(b.addr)}</span></span></div><div style="height:12px"></div><div class="kv">${svgI.clock}<span class="tx"><b>Slot</b><span>${esc(b.when||new Date(b.date).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})+', '+b.time)}</span></span></div></div>
+  </div>`;
+}
+
+VIEWS.account=()=>`<div class="topbar"><h2 style="font-size:22px">Account</h2></div>
+  <div class="pad stagger vgrid" style="padding-top:6px">
+   <div class="card tech"><span class="avatar">KR</span><span style="flex:1"><b style="display:block;font-size:16px">Karthik R.</b><span style="font-size:12px;color:var(--mut)">+91 90000 10001 · example profile</span></span></div>
+   <div class="card" style="padding:4px 16px">
+    <button class="acc" data-act="addr">${svgI.pin}<span class="tx"><b>Saved address</b><span>${esc(S.addr.label)} · ${esc(S.addr.area)}</span></span>${svgI.chev}</button>
+    <button class="acc" data-act="go" data-v="service" data-id="amc">${svgI.shield}<span class="tx"><b>Annual protection plans</b><span>Scheduled visits all year</span></span>${svgI.chev}</button>
+    <button class="acc" data-act="tab" data-v="bookings">${svgI.cal}<span class="tx"><b>My bookings & warranties</b><span>${S.bookings.length} booking${S.bookings.length>1?'s':''}</span></span>${svgI.chev}</button>
+    <button class="acc" data-act="coupons">${svgI.tag}<span class="tx"><b>Offers</b><span>${COUPONS.length} coupons</span></span>${svgI.chev}</button>
+    <button class="acc" data-act="help">${svgI.phone}<span class="tx"><b>Help & support</b><span>Call, WhatsApp or raise a ticket</span></span>${svgI.chev}</button>
+    <button class="acc" data-act="about">${svgI.info}<span class="tx"><b>About this prototype</b><span>What is real and what is sample</span></span>${svgI.chev}</button>
+   </div>
+   <button class="cta ghost" data-act="reset">Restart demo</button>
+  </div>`;
+
+VIEWS_REFRESH.home=(v)=>{const l=v.el.querySelector('.locbtn');if(l)l.outerHTML=VIEWS.home().match(/<button class="locbtn"[\s\S]*?<\/button>/)[0]};
+VIEWS_REFRESH.bookings=(v)=>{v.el.innerHTML=VIEWS.bookings()};
+VIEWS_REFRESH.account=(v)=>{v.el.innerHTML=VIEWS.account()};
+
+/* ================= sheets ================= */
+function locSheet(fromCart){
+  openSheet(`<h3>${fromCart?'Service address':'Where do you need service?'}</h3><p class="lead">YUVAS serves homes and businesses across Coimbatore.</p>
+   <button class="cta ghost" data-act="detect" style="margin-bottom:4px">${svgI.pin.replace('<svg','<svg width="18" height="18"')} Use current location</button>
+   <label class="lbl" for="ad-line">House / flat, street</label><input class="inp" id="ad-line" value="${esc(S.addr.line)}">
+   <label class="lbl" for="ad-area">Area</label><select class="inp" id="ad-area">${AREAS.map(a=>`<option ${a===S.addr.area?'selected':''}>${a}</option>`).join('')}</select>
+   <span class="lbl">Save as</span><div class="chips" id="ad-label">${['Home','Office','Shop','Other'].map(l=>`<button data-act="lab" data-l="${l}" class="${S.addr.label===l?'on':''}">${l}</button>`).join('')}</div>
+   <button class="cta" style="margin-top:20px" data-act="saveaddr">Save address</button>`);
+}
+function slotSheet(){
+  const sel={d:S.slot?S.slot.d:0,t:S.slot?S.slot.t:null};
+  const draw=()=>{
+    const now=new Date();
+    const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return d});
+    const full=(d,t)=>((d*7+TIMES.indexOf(t)*3)%5===0);
+    const past=(d,t)=>d===0&&parseInt(t)<=now.getHours()+1;
+    openSheet(`<h3>When should we come?</h3><p class="lead">Your technician arrives within the 2-hour window.</p>
+     <div class="daypick">${days.map((d,i)=>`<button data-act="day" data-d="${i}" class="${sel.d===i?'on':''}"><small>${i===0?'Today':d.toLocaleDateString('en-IN',{weekday:'short'})}</small><b class="num">${d.getDate()}</b><small>${d.toLocaleDateString('en-IN',{month:'short'})}</small></button>`).join('')}</div>
+     <div class="times">${TIMES.map(t=>{const dis=past(sel.d,t)||full(sel.d,t);return `<button data-act="time" data-t="${t}" ${dis?'disabled':''} class="${sel.t===t&&!dis?'on':''}">${t}${full(sel.d,t)&&!past(sel.d,t)?' · Full':''}</button>`}).join('')}</div>
+     <button class="cta" style="margin-top:20px" data-act="saveslot" ${sel.t?'':'disabled'}>Confirm slot</button>`);
+  };
+  slotSheet.sel=sel; slotSheet.draw=draw; draw();
+}
+function couponSheet(){
+  openSheet(`<h3>Offers</h3><p class="lead">Sample coupons for the prototype.</p>${COUPONS.map(c=>`<div class="card" style="box-shadow:none;border:1.5px dashed var(--line);margin-bottom:10px;display:flex;gap:12px;align-items:center"><span style="flex:1"><b style="font-family:var(--font-d);font-size:16px;letter-spacing:.04em">${c.code}</b><span style="display:block;font-size:12.5px;color:var(--mut);margin-top:2px">${c.text}</span></span><button class="add" data-act="apply" data-c="${c.code}">${S.coupon===c.code?'Applied':'Apply'}</button></div>`).join('')}`);
+}
+
+/* ================= confetti ================= */
+function confetti(){
+  if(reduce) return;
+  const cv=$('#confetti'),r=phone.getBoundingClientRect(),dpr=devicePixelRatio||1;
+  cv.width=r.width*dpr;cv.height=r.height*dpr;const x=cv.getContext('2d');x.scale(dpr,dpr);
+  const cs=getComputedStyle(document.documentElement);const cols=[cs.getPropertyValue('--sun'),cs.getPropertyValue('--brand'),'#E05A3A','#4BA073','#FFD66B'];
+  const P=[...Array(110)].map(()=>({x:r.width/2,y:r.height*.28,vx:(Math.random()-.5)*9,vy:-Math.random()*9-3,w:5+Math.random()*5,h:8+Math.random()*6,a:Math.random()*6,va:(Math.random()-.5)*.3,c:cols[Math.random()*cols.length|0]}));
+  let f=0;(function tick(){x.clearRect(0,0,r.width,r.height);P.forEach(p=>{p.vy+=.22;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.globalAlpha=Math.max(0,1-f/150);x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()});if(++f<150)requestAnimationFrame(tick);else x.clearRect(0,0,r.width,r.height)})();
+}
+
+/* ================= booking simulation ================= */
+function advance(id){
+  const b=S.bookings.find(x=>x.id===id); if(!b||b.step>=4) return;
+  setTimeout(()=>{b.step++; renderNav(); renderBooking(id); const t=topv(); if(t.v==='bookings') t.el.innerHTML=VIEWS.bookings();
+    if(b.step===1) toast('Murugan S. is assigned to '+id); if(b.step===2) toast('Your technician is on the way'); if(b.step===4) toast('Service completed. Warranty card sent.');
+    advance(id)}, b.step===0?4000:6500);
+}
+
+/* ================= actions ================= */
+const ACT={
+  back:()=>back(), tab:e=>{closeSheet();tab(e.dataset.v)},
+  go:e=>{closeSheet();go(e.dataset.v,e.dataset.id?{id:e.dataset.id}:{})},
+  inc:e=>changeQty(e.dataset.id,1,e), dec:e=>changeQty(e.dataset.id,-1,e),
+  jump:e=>{const el=topv().el;const g=el.querySelector(`[data-sec="${e.dataset.i}"]`);if(g)el.scrollTo({top:g.offsetTop-118,behavior:reduce?'auto':'smooth'})},
+  sugg:e=>{const q=topv().el.querySelector('#q');q.value=e.dataset.w;q.dispatchEvent(new Event('input'))},
+  loc:()=>locSheet(false), addr:()=>locSheet(true),
+  lab:e=>{document.querySelectorAll('#ad-label button').forEach(b=>b.classList.toggle('on',b===e))},
+  detect:e=>{e.innerHTML='<span class="spin"></span> Finding you…';setTimeout(()=>{$('#ad-area').value='Peelamedu';$('#ad-line').value='Avinashi Road, near PSG Tech';e.innerHTML=svgI.check.replace('<svg','<svg width="18" height="18"')+' Location found (simulated)'},1100)},
+  saveaddr:()=>{const line=$('#ad-line').value.trim();if(!line){$('#ad-line').focus();toast('Add your house or street so the technician can find you');return}
+    const area=$('#ad-area').value;S.addr={label:(document.querySelector('#ad-label .on')||{}).dataset?.l||'Home',line,area,pin:'6410'+String(10+AREAS.indexOf(area)).padStart(2,'0')};closeSheet();toast('Address saved');
+    S.stack.forEach(v=>VIEWS_REFRESH[v.v]&&v.el&&VIEWS_REFRESH[v.v](v)); if(topv().v==='cart') renderCartBody()},
+  slot:()=>slotSheet(),
+  day:e=>{slotSheet.sel.d=+e.dataset.d;slotSheet.sel.t=null;const sc=$('#sheet .daypick').scrollLeft;slotSheet.draw();$('#sheet .daypick').scrollLeft=sc},
+  time:e=>{slotSheet.sel.t=e.dataset.t;document.querySelectorAll('#sheet .times button').forEach(b=>b.classList.toggle('on',b===e));$('#sheet [data-act=saveslot]').disabled=false},
+  saveslot:()=>{S.slot={...slotSheet.sel};closeSheet();renderCartBody();toast('Slot saved: '+slotText())},
+  pay:e=>{S.pay=e.dataset.k;document.querySelectorAll('.opt').forEach(o=>o.classList.toggle('on',o===e))},
+  coupons:()=>couponSheet(),
+  apply:e=>{const c=COUPONS.find(x=>x.code===e.dataset.c);S.coupon=c.code;const d=discount();if(!d){S.coupon=null;toast(c.code+' works on mosquito and cockroach services only');return}
+    closeSheet();toast(`${c.code} applied. You save ${inr(d)}`);if(topv().v==='cart')renderCartBody();updateChrome()},
+  rmcoupon:(e,ev)=>{ev.stopPropagation();S.coupon=null;renderCartBody();updateChrome()},
+  confirm:e=>{
+    e.disabled=true;e.innerHTML=`<span class="spin"></span> ${S.pay==='after'?'Confirming…':'Processing payment…'}`;
+    setTimeout(()=>{
+      const id='YP-'+(30000+Math.floor(Math.random()*9999)); const otp=String(1000+Math.floor(Math.random()*8999));
+      const b={id,items:{...S.cart},total:cartTotal()-discount(),when:slotText(),date:new Date().toISOString(),time:S.slot.t,step:0,otp,pay:S.pay,addr:`${S.addr.line}, ${S.addr.area}, Coimbatore ${S.addr.pin}`};
+      S.bookings.push(b); S.cart={}; S.coupon=null; S.slot=null;
+      S.stack.forEach(x=>x.el&&x.el.remove()); S.tab='bookings'; S.stack=[{v:'bookings'},{v:'success',id}];
+      renderNav(); S.stack[0].el=document.createElement('section'); S.stack[0].el.className='screen under';S.stack[0].el.style.visibility='hidden';S.stack[0].el.innerHTML=VIEWS.bookings();stage.appendChild(S.stack[0].el);
+      mount(topv(),'tab'); advance(id);
+    },1300);
+  },
+  track:e=>{const id=e.dataset.id;S.stack[1].el.remove();S.stack.pop();const p=topv();p.el.style.visibility='';p.el.classList.remove('under');p.el.innerHTML=VIEWS.bookings();go('booking',{id})},
+  call:()=>toast('Calling is simulated in this prototype'),
+  rate:e=>{const b=S.bookings.find(x=>x.id===e.dataset.id);b.rated=+e.dataset.n;renderBooking(b.id);toast('Thanks! You rated '+b.rated+' star'+(b.rated>1?'s':''))},
+  reorder:e=>{const b=S.bookings.find(x=>x.id===e.dataset.id);Object.entries(b.items).forEach(([k,q])=>S.cart[k]=(S.cart[k]||0)+q);toast('Added to cart');go('cart')},
+  inspect:()=>openSheet(`<div style="text-align:center">${IC.lens('var(--brand-text)').replace('<svg','<svg width="64" height="64"')}<h3 style="margin-top:8px">Free inspection</h3><p class="lead">An expert visits, finds the pest and the source, and gives you a written quote. No charge, no obligation.</p></div><button class="cta" data-act="addinspect">Add free inspection</button>`),
+  addinspect:()=>{if(!PK.insp){PK.insp={id:'insp',n:'Free inspection visit',p:0,mrp:null,dur:'30 mins',pts:[],sid:'termite'}}S.cart.insp=1;closeSheet();syncAdds();bumpBadges();go('cart')},
+  help:()=>openSheet(`<h3>Help & support</h3><p class="lead">Contact details will be YUVAS's real numbers once confirmed.</p><div class="card" style="box-shadow:none;border:1px solid var(--line)"><div class="kv">${svgI.phone}<span class="tx"><b>Call or WhatsApp</b><span>Number to be added</span></span></div></div><p class="lead" style="margin-top:14px">Working hours: 8 AM to 8 PM, all days (sample).</p>`),
+  about:()=>openSheet(`<h3>About this prototype</h3><p class="lead">A clickable demo of the YUVAS customer app. It shows the flow, not final content.</p><ul style="padding-left:18px;color:var(--mut);line-height:1.7;margin:0"><li>All prices, coupons, ratings and review counts are samples.</li><li>Technician, profile and past booking are examples.</li><li>Payment, location, calls and live tracking are simulated.</li><li>Nothing you do here is sent to YUVAS.</li></ul>`),
+  closeSheet:()=>closeSheet(),
+  reset:()=>{closeSheet();S.stack.forEach(x=>x.el&&x.el.remove());S=freshState();S.stack=[{v:'home'}];renderNav();mount(topv(),'tab');toast('Demo restarted')}
+};
+document.addEventListener('click',ev=>{const el=ev.target.closest('[data-act]');if(!el||el.disabled)return;const f=ACT[el.dataset.act];if(f){ev.preventDefault();f(el,ev)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#sheet').classList.contains('on'))closeSheet();else back()}});
+
+/* ================= boot ================= */
+S.stack=[{v:'home'}]; renderNav(); mount(topv(),'tab');
+</script>
