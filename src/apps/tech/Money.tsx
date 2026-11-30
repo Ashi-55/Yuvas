@@ -1,0 +1,55 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { Bar, BarChart, ResponsiveContainer, XAxis, Tooltip } from 'recharts'
+import { ArrowDownLeft, ArrowUpRight, Bell, ChevronLeft, ChevronRight, LifeBuoy, LogOut, Phone, Star, MessageCircle, TrendingUp } from 'lucide-react'
+import { api, useDB } from '@/core/store'
+import { setSession } from '@/core/session'
+import { earningsBetween, startOfDay, walletOf } from '@/core/selectors'
+import { addDays, ago, inr, fmtDT } from '@/core/format'
+import type { Technician } from '@/core/types'
+import { AREAS } from '@/core/constants'
+import { Avatar, Badge, EmptyState, Segmented, Sheet, Stars, Toggle, useToast, cx } from '@/ui/kit'
+
+const Head = ({ title, back }: { title: string; back?: string }) => <div className="flex items-center gap-2 px-4 py-4">{back && <Link to={back} aria-label="Back" className="rounded-full bg-white p-2 shadow-card"><ChevronLeft size={18} /></Link>}<h1 className="font-display text-2xl font-extrabold">{title}</h1></div>
+
+export function Earnings({ me }: { me: Technician }) {
+  const db = useDB(); const toast = useToast(); const [range, setRange] = useState<'day' | 'week' | 'month'>('week'); const [wd, setWd] = useState(false); const [amt, setAmt] = useState(''); const w = walletOf(db, me.id)
+  const s0 = startOfDay(); const end = new Date(Date.now() + 864e5)
+  const bars = range === 'month' ? Array.from({ length: 4 }, (_, i) => { const a = addDays(s0, -(3 - i) * 7 - 6); return { l: `W${i + 1}`, v: earningsBetween(db, me.id, a, addDays(a, 7)) } }) : Array.from({ length: range === 'week' ? 7 : 7 }, (_, i) => { const a = addDays(s0, -(6 - i)); return { l: a.toLocaleDateString('en-IN', { weekday: 'short' }), v: earningsBetween(db, me.id, a, addDays(a, 1)) } })
+  const sum = (d: number) => earningsBetween(db, me.id, addDays(s0, -d), end)
+  const reqs = db.withdrawals.filter(x => x.techId === me.id)
+  return <div className="pb-6"><Head title="Earnings" />
+    <div className="mx-4 rounded-3xl bg-gradient-to-br from-brand-700 to-brand-900 p-5 text-white"><p className="text-xs font-semibold text-brand-200">Wallet balance</p><p className="font-display text-4xl font-extrabold">{inr(w.balance)}</p>{w.pending > 0 && <p className="text-xs text-sun-300">{inr(w.pending)} withdrawal pending</p>}<button className="btn btn-sun mt-3 w-full" disabled={w.available < 500} onClick={() => setWd(true)}>Request withdrawal</button>{w.available < 500 && <p className="mt-1 text-center text-[11px] text-brand-200">Minimum withdrawal ₹500</p>}</div>
+    <div className="mt-4 grid grid-cols-3 gap-2 px-4">{[['Today', sum(0)], ['This week', sum(6)], ['This month', sum(29)]].map(([l, v]) => <div key={l as string} className="card p-3 text-center"><p className="text-[11px] font-semibold text-ink-500">{l}</p><p className="font-display font-extrabold text-brand-800">{inr(v as number)}</p></div>)}</div>
+    <div className="card mx-4 mt-4 p-4"><div className="mb-2 flex items-center justify-between"><p className="font-display font-bold">Earnings trend</p></div><Segmented value={range} onChange={setRange} options={[{ v: 'day', label: 'Daily' }, { v: 'week', label: 'Weekly' }, { v: 'month', label: 'Monthly' }]} /><div className="mt-3 h-40"><ResponsiveContainer><BarChart data={bars}><XAxis dataKey="l" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} /><Tooltip formatter={(v) => inr(Number(v))} cursor={{ fill: '#EEF7F1' }} /><Bar dataKey="v" fill="#2A8355" radius={[8, 8, 0, 0]} /></BarChart></ResponsiveContainer></div></div>
+    {reqs.length > 0 && <div className="mt-4 px-4"><p className="mb-2 font-display font-bold">Withdrawal requests</p>{reqs.slice(0, 4).map(r => <div key={r.id} className="card mb-2 flex items-center justify-between p-3 text-sm"><span>{inr(r.amount)}<br /><span className="text-xs text-ink-500">{ago(r.at)}</span></span><Badge className={r.status === 'pending' ? 'bg-sun-100 text-sun-700' : r.status === 'approved' ? 'bg-brand-100 text-brand-800' : 'bg-clay-50 text-clay-600'}>{r.status}</Badge></div>)}</div>}
+    <div className="mt-4 px-4"><p className="mb-2 font-display font-bold">Payment history</p><div className="card divide-y divide-ink-100">{w.txs.slice(0, 12).map(t => <div key={t.id} className="flex items-center gap-3 p-3"><span className={cx('flex h-9 w-9 items-center justify-center rounded-full', t.type === 'credit' ? 'bg-brand-100 text-brand-700' : 'bg-clay-50 text-clay-600')}>{t.type === 'credit' ? <ArrowDownLeft size={16} /> : <ArrowUpRight size={16} />}</span><div className="flex-1"><p className="text-sm font-semibold">{t.note}</p><p className="text-xs text-ink-500">{fmtDT(t.at)}</p></div><b className={t.type === 'credit' ? 'text-brand-700' : 'text-clay-600'}>{t.type === 'credit' ? '+' : '−'}{inr(t.amount)}</b></div>)}{!w.txs.length && <EmptyState title="No transactions yet" />}</div></div>
+    <Sheet open={wd} onClose={() => setWd(false)} title="Withdraw to bank"><div className="space-y-3 pb-2"><p className="text-sm text-ink-500">To {me.bank.holder} • A/C ••••{me.bank.account.slice(-4)} • {me.bank.ifsc}</p><input className="input" type="number" placeholder={`Max ${inr(w.available)}`} value={amt} onChange={e => setAmt(e.target.value)} /><button className="btn btn-primary w-full" onClick={() => { const n = +amt; if (n < 500 || n > w.available) return toast({ title: 'Invalid amount', body: `Between ₹500 and ${inr(w.available)}`, tone: 'warn' }); api.requestPayout(me.id, n); setWd(false); setAmt(''); toast({ title: 'Withdrawal requested', body: 'Admin will approve shortly' }) }}>Submit request</button></div></Sheet></div>
+}
+
+export function Performance({ me }: { me: Technician }) {
+  const db = useDB(); const mine = db.bookings.filter(b => b.techId === me.id); const done = mine.filter(b => b.status === 'payment_completed'); const revs = db.reviews.filter(r => r.techId === me.id)
+  const cancelled = db.bookings.filter(b => b.rejectedBy.includes(me.id)).length
+  return <div className="pb-6"><Head title="Performance" back="/tech/profile" /><div className="grid grid-cols-2 gap-3 px-4">{[['Rating', me.rating.toFixed(1) + ' ★'], ['Jobs completed', done.length], ['Reviews', revs.length], ['Rejected / withdrawn', cancelled]].map(([l, v]) => <div key={l as string} className="card p-4"><p className="text-xs font-semibold text-ink-500">{l}</p><p className="font-display text-2xl font-extrabold text-brand-800">{v}</p></div>)}</div>
+    <div className="mt-4 px-4"><p className="mb-2 font-display font-bold">Customer ratings</p><div className="space-y-2">{revs.slice(0, 8).map(r => <div key={r.id} className="card p-3"><Stars value={r.rating} /><p className="mt-1 text-sm">{r.text || '—'}</p><p className="text-xs text-ink-400">{ago(r.at)}</p></div>)}{!revs.length && <EmptyState title="No reviews yet" />}</div></div></div>
+}
+export function TechNotifications({ me }: { me: Technician }) {
+  const db = useDB(); const list = db.notifications.filter(n => n.to === me.id)
+  useEffect(() => { const t = setTimeout(() => api.markAllRead(me.id), 1500); return () => clearTimeout(t) }, [me.id])
+  return <div className="pb-6"><Head title="Notifications" back="/tech" /><div className="space-y-2 px-4">{list.length ? list.map(n => <Link key={n.id} to={n.bookingId ? `/tech/job/${n.bookingId}` : '#'} className="card flex gap-3 p-3"><span className={cx('mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full', n.read ? 'bg-ink-200' : 'bg-clay-500')} /><div><p className="font-bold">{n.title}</p><p className="text-sm text-ink-500">{n.body}</p><p className="text-[11px] text-ink-400">{ago(n.at)}</p></div></Link>) : <EmptyState icon={<Bell />} title="No notifications" />}</div></div>
+}
+export function TechSupport() {
+  const db = useDB(); const toast = useToast(); const [t, setT] = useState('')
+  return <div className="pb-6"><Head title="Support" back="/tech/profile" /><div className="space-y-3 px-4"><a href={`tel:${db.config.phone}`} className="card flex items-center gap-3 p-4 font-bold"><Phone className="text-brand-600" />Call operations desk</a><a href={`https://wa.me/${db.config.whatsapp}`} target="_blank" rel="noreferrer" className="card flex items-center gap-3 p-4 font-bold"><MessageCircle className="text-brand-600" />WhatsApp support</a>
+    <div className="card space-y-2 p-4"><p className="font-bold">Report an issue</p><textarea className="input" rows={3} value={t} onChange={e => setT(e.target.value)} placeholder="Describe your issue…" /><button className="btn btn-primary w-full" onClick={() => { if (!t.trim()) return; toast({ title: 'Sent to admin', body: 'We will contact you soon' }); setT('') }}>Send</button></div></div></div>
+}
+export function TechProfile({ me }: { me: Technician }) {
+  const db = useDB(); const toast = useToast(); const [areas, setAreas] = useState(false)
+  return <div className="pb-6"><div className="bg-brand-800 px-4 pb-8 pt-6 text-white"><div className="flex items-center gap-3"><Avatar name={me.name} hue={me.hue} size={60} src={me.photo} /><div><p className="font-display text-xl font-bold">{me.name}</p><p className="flex items-center gap-1 text-sm text-brand-200"><Star size={13} className="fill-sun-400 text-sun-400" />{me.rating.toFixed(1)} • {me.experience} yrs • {me.phone}</p></div></div></div>
+    <div className="-mt-4 space-y-3 px-4"><div className="card flex items-center justify-between p-4"><div><p className="font-bold">Availability</p><p className="text-xs text-ink-500">{me.availability === 'online' ? 'Online – receiving jobs' : 'Offline'}</p></div><Toggle on={me.availability === 'online'} onChange={v => api.setAvailability(me.id, v ? 'online' : 'offline')} label="Availability" /></div>
+      <div className="card p-4"><p className="mb-2 font-bold">Specialisations</p><div className="flex flex-wrap gap-1.5">{me.skills.map(s => <Badge key={s} className="bg-brand-100 text-brand-800">{db.services.find(x => x.id === s)?.name.replace(' Control', '')}</Badge>)}</div><p className="mb-2 mt-3 font-bold">Service areas</p><div className="flex flex-wrap gap-1.5">{me.areas.map(a => <Badge key={a} className="bg-sun-100 text-sun-700">{a}</Badge>)}</div><button className="mt-3 text-xs font-bold text-brand-700" onClick={() => toast({ title: 'Request sent', body: 'Admin manages areas and specialisations' })}>Request change</button></div>
+      <Link to="/tech/performance" className="card flex items-center gap-3 p-4"><TrendingUp className="text-brand-600" /><span className="flex-1 font-bold">Performance & ratings</span><ChevronRight size={18} /></Link>
+      <Link to="/tech/alerts" className="card flex items-center gap-3 p-4"><Bell className="text-brand-600" /><span className="flex-1 font-bold">Notifications</span><ChevronRight size={18} /></Link>
+      <Link to="/tech/support" className="card flex items-center gap-3 p-4"><LifeBuoy className="text-brand-600" /><span className="flex-1 font-bold">Support</span><ChevronRight size={18} /></Link>
+      <button className="btn btn-danger w-full" onClick={() => setSession('tech', null)}><LogOut size={16} />Log out</button></div></div>
+}
